@@ -70,6 +70,8 @@ export const createTaskSchema = z.object({
 });
 
 export const updateTaskSchema = createTaskSchema.partial().extend({
+  // .partial() keeps the creation default, which would write 'medium' on every update that omits priority.
+  priority: taskPrioritySchema.optional(),
   status: taskStatusSchema.optional(),
 });
 

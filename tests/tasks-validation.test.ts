@@ -178,6 +178,35 @@ function runTaskValidationTests() {
   assert.strictEqual(filteredTasks[0].status, singleTask.status, 'Task status must remain unchanged');
   console.log('✅ Single-item task collection filter boundary verified correctly.');
 
+  // 15. Partial Update Must Not Inject A Default Priority
+  console.log('15. Testing partial update without priority leaves priority untouched...');
+  for (const status of ['pending', 'in_progress', 'archived'] as const) {
+    const statusOnlyRes = updateTaskSchema.safeParse({ status });
+    assert.ok(statusOnlyRes.success, `Expected status-only update to '${status}' to pass`);
+    assert.strictEqual(
+      'priority' in statusOnlyRes.data,
+      false,
+      `Status-only update to '${status}' must not carry a priority, got: ${statusOnlyRes.data.priority}`
+    );
+  }
+  const titleOnlyRes = updateTaskSchema.safeParse({ title: 'Renamed task' });
+  assert.ok(titleOnlyRes.success, 'Expected title-only update to pass');
+  assert.deepStrictEqual(titleOnlyRes.data, { title: 'Renamed task' });
+  const explicitPriorityRes = updateTaskSchema.safeParse({ status: 'in_progress', priority: 'urgent' });
+  assert.ok(explicitPriorityRes.success, 'Expected explicit priority update to pass');
+  assert.strictEqual(explicitPriorityRes.data.priority, 'urgent', 'Explicit priority must be preserved');
+  assert.strictEqual(
+    updateTaskSchema.safeParse({ priority: 'critical' }).success,
+    false,
+    'Invalid priority must still be rejected on update'
+  );
+  assert.strictEqual(
+    createTaskSchema.parse({ title: 'New task', deadline_at: validDeadlineIso }).priority,
+    'medium',
+    'Task creation must keep defaulting priority to medium'
+  );
+  console.log('✅ Partial Task update leaves priority untouched correctly.');
+
   console.log('\n================================================================');
   console.log('🎉 ALL TASK DOMAIN VALIDATION UNIT TESTS PASSED CLEANLY');
   console.log('================================================================\n');
