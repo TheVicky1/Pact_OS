@@ -60,4 +60,18 @@ describe('expandRRuleUtc', () => {
     const customCap = expandRRuleUtc('FREQ=WEEKLY;BYDAY=MO,TH', start, 5);
     assert.equal(customCap.length, 5);
   });
+
+  it('handles years 0-99, huge intervals, and unreachable DAILY BYDAY cycles safely', () => {
+    const year50 = new Date(0);
+    year50.setUTCFullYear(50, 0, 1);
+    year50.setUTCHours(0, 0, 0, 0);
+    assert.equal(expandRRuleUtc('FREQ=DAILY;COUNT=1', year50)[0]?.getUTCFullYear(), 50);
+    assert.equal(parseRRule('FREQ=DAILY;UNTIL=00500101').until?.getUTCFullYear(), 50);
+
+    const huge = expandRRuleUtc('FREQ=DAILY;INTERVAL=1000000000;UNTIL=20261231T000000Z', new Date('2026-01-01T00:00:00.000Z'));
+    assert.equal(huge.length, 1);
+
+    const tuesday = new Date('2026-01-06T00:00:00.000Z');
+    assert.deepStrictEqual(expandRRuleUtc('FREQ=DAILY;INTERVAL=7;BYDAY=MO;COUNT=1', tuesday), []);
+  });
 });
