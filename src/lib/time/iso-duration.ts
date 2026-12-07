@@ -116,5 +116,9 @@ export function formatSecondsToIsoDuration(totalSeconds: number): string {
 }
 
 export function formatIsoDuration(totalSeconds: number): string {
+  if (!Number.isFinite(totalSeconds)) {
+    throw new TypeError('Total seconds must be a finite number.');
+  }
+
   return formatSecondsToIsoDuration(totalSeconds);
 }

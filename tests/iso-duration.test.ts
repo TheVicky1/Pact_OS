@@ -156,4 +156,12 @@ describe('formatIsoDuration', () => {
       assert.equal(parseIsoDuration(expected).totalSeconds, seconds);
     }
   });
+
+  it('distinguishes non-finite and negative inputs', () => {
+    for (const value of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+      assert.throws(() => formatIsoDuration(value), TypeError);
+    }
+
+    assert.throws(() => formatIsoDuration(-1), RangeError);
+  });
 });
