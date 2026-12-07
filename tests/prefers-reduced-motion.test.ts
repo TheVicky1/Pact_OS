@@ -1,0 +1,110 @@
+/**
+ * Unit tests for the usePrefersReducedMotion hook's event handling.
+ * Exercises subscribeToReducedMotion directly with a fake MediaQueryList
+ * rather than mounting the hook.
+ */
+
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  REDUCED_MOTION_QUERY,
+  readInitialReducedMotion,
+  subscribeToReducedMotion,
+  ReducedMotionQueryList,
+} from '../src/hooks/use-prefers-reduced-motion';
+
+/** Fake MediaQueryList: holds listeners and fires them when `matches` changes. */
+class FakeQueryList implements ReducedMotionQueryList {
+  private listeners = new Set<(event: { matches: boolean }) => void>();
+
+  constructor(public matches: boolean) {}
+
+  addEventListener(
+    _type: 'change',
+    listener: (event: { matches: boolean }) => void,
+  ): void {
+    this.listeners.add(listener);
+  }
+
+  removeEventListener(
+    _type: 'change',
+    listener: (event: { matches: boolean }) => void,
+  ): void {
+    this.listeners.delete(listener);
+  }
+
+  /** Simulates the OS preference changing and fires change listeners. */
+  setMatches(matches: boolean): void {
+    this.matches = matches;
+    for (const listener of [...this.listeners]) listener({ matches });
+  }
+}
+
+describe('REDUCED_MOTION_QUERY', () => {
+  it('is the standard prefers-reduced-motion reduce media query', () => {
+    assert.equal(REDUCED_MOTION_QUERY, '(prefers-reduced-motion: reduce)');
+  });
+});
+
+describe('readInitialReducedMotion (usePrefersReducedMotion initial value)', () => {
+  it('returns false when there is no window (SSR)', () => {
+    assert.equal(readInitialReducedMotion(undefined), false);
+  });
+
+  it('returns false when matchMedia is unavailable', () => {
+    assert.equal(readInitialReducedMotion({}), false);
+  });
+
+  it('queries the reduced-motion media query and returns its match synchronously', () => {
+    const queries: string[] = [];
+    const win = {
+      matchMedia: (q: string) => {
+        queries.push(q);
+        return { matches: true };
+      },
+    };
+    assert.equal(readInitialReducedMotion(win), true);
+    assert.deepEqual(queries, [REDUCED_MOTION_QUERY]);
+  });
+
+  it('returns false when the preference is not set', () => {
+    const win = { matchMedia: () => ({ matches: false }) };
+    assert.equal(readInitialReducedMotion(win), false);
+  });
+});
+
+describe('subscribeToReducedMotion', () => {
+  it('reports the initial preference immediately', () => {
+    const seen: boolean[] = [];
+    subscribeToReducedMotion(new FakeQueryList(true), (v) => seen.push(v));
+    assert.deepEqual(seen, [true]);
+  });
+
+  it('reports false when the user does not prefer reduced motion', () => {
+    const seen: boolean[] = [];
+    subscribeToReducedMotion(new FakeQueryList(false), (v) => seen.push(v));
+    assert.deepEqual(seen, [false]);
+  });
+
+  it('reports each change event from the media query list', () => {
+    const query = new FakeQueryList(false);
+    const seen: boolean[] = [];
+    subscribeToReducedMotion(query, (v) => seen.push(v));
+
+    query.setMatches(true);
+    query.setMatches(false);
+
+    assert.deepEqual(seen, [false, true, false]);
+  });
+
+  it('stops reporting after unsubscribe', () => {
+    const query = new FakeQueryList(false);
+    const seen: boolean[] = [];
+    const unsubscribe = subscribeToReducedMotion(query, (v) => seen.push(v));
+
+    unsubscribe();
+    query.setMatches(true);
+
+    assert.deepEqual(seen, [false]);
+  });
+});
