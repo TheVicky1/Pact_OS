@@ -1,20 +1,22 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  formatIsoDuration,
   formatSecondsToIsoDuration,
   isoDurationToSeconds,
+  type ParsedIsoDuration,
   parseIsoDuration,
 } from '../src/lib/time/iso-duration';
 
 describe('parseIsoDuration', () => {
   it('parses supported ISO 8601 duration forms', () => {
     const cases = [
-      ['PT0S', { weeks: 0, days: 0, hours: 0, minutes: 0, seconds: 0 }],
-      ['PT45M', { weeks: 0, days: 0, hours: 0, minutes: 45, seconds: 0 }],
-      ['PT1H30M', { weeks: 0, days: 0, hours: 1, minutes: 30, seconds: 0 }],
-      ['P1DT12H', { weeks: 0, days: 1, hours: 12, minutes: 0, seconds: 0 }],
-      ['P2W', { weeks: 2, days: 0, hours: 0, minutes: 0, seconds: 0 }],
-      ['P1D', { weeks: 0, days: 1, hours: 0, minutes: 0, seconds: 0 }],
+      ['PT0S', { weeks: 0, days: 0, hours: 0, minutes: 0, seconds: 0, totalSeconds: 0 }],
+      ['PT45M', { weeks: 0, days: 0, hours: 0, minutes: 45, seconds: 0, totalSeconds: 2700 }],
+      ['PT1H30M', { weeks: 0, days: 0, hours: 1, minutes: 30, seconds: 0, totalSeconds: 5400 }],
+      ['P1DT12H', { weeks: 0, days: 1, hours: 12, minutes: 0, seconds: 0, totalSeconds: 129600 }],
+      ['P2W', { weeks: 2, days: 0, hours: 0, minutes: 0, seconds: 0, totalSeconds: 1209600 }],
+      ['P1D', { weeks: 0, days: 1, hours: 0, minutes: 0, seconds: 0, totalSeconds: 86400 }],
     ] as const;
 
     for (const [iso, expected] of cases) {
@@ -54,6 +56,19 @@ describe('parseIsoDuration', () => {
   it('rejects components and totals that exceed safe integer seconds', () => {
     assert.throws(() => parseIsoDuration('PT9007199254740992S'), RangeError);
     assert.throws(() => parseIsoDuration('P9007199254740991D'), RangeError);
+  });
+
+  it('exposes the requested parsed shape with an exact total in seconds', () => {
+    const parsed: ParsedIsoDuration = parseIsoDuration('P1DT2H5S');
+
+    assert.deepStrictEqual(parsed, {
+      weeks: 0,
+      days: 1,
+      hours: 2,
+      minutes: 0,
+      seconds: 5,
+      totalSeconds: 93605,
+    });
   });
 });
 
@@ -124,6 +139,21 @@ describe('formatSecondsToIsoDuration', () => {
     for (const value of values) {
       const iso = formatSecondsToIsoDuration(value);
       assert.equal(isoDurationToSeconds(iso), value, `round trip for ${value}: ${iso}`);
+    }
+  });
+});
+
+describe('formatIsoDuration', () => {
+  it('supports the issue examples and round-trips their total seconds', () => {
+    const cases: Array<[number, string]> = [
+      [0, 'PT0S'],
+      [5400, 'PT1H30M'],
+      [90000, 'P1DT1H'],
+    ];
+
+    for (const [seconds, expected] of cases) {
+      assert.equal(formatIsoDuration(seconds), expected);
+      assert.equal(parseIsoDuration(expected).totalSeconds, seconds);
     }
   });
 });

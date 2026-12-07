@@ -1,9 +1,13 @@
-export interface IsoDurationParts {
-  weeks: number;
+export interface ParsedIsoDuration {
   days: number;
   hours: number;
   minutes: number;
   seconds: number;
+  totalSeconds: number;
+}
+
+export interface IsoDurationParts extends ParsedIsoDuration {
+  weeks: number;
 }
 
 const SECONDS_PER_WEEK = 604800;
@@ -32,7 +36,7 @@ function addSeconds(total: number, value: number, multiplier: number): number {
   return total + value * multiplier;
 }
 
-function getTotalSeconds(parts: IsoDurationParts): number {
+function getTotalSeconds(parts: Omit<IsoDurationParts, 'totalSeconds'>): number {
   let total = 0;
   total = addSeconds(total, parts.weeks, SECONDS_PER_WEEK);
   total = addSeconds(total, parts.days, SECONDS_PER_DAY);
@@ -69,8 +73,7 @@ export function parseIsoDuration(iso: string): IsoDurationParts {
   }
 
   const parts = { weeks, days, hours, minutes, seconds };
-  getTotalSeconds(parts);
-  return parts;
+  return { ...parts, totalSeconds: getTotalSeconds(parts) };
 }
 
 export function isoDurationToSeconds(iso: string): number {
@@ -110,4 +113,8 @@ export function formatSecondsToIsoDuration(totalSeconds: number): string {
   }
 
   return result;
+}
+
+export function formatIsoDuration(totalSeconds: number): string {
+  return formatSecondsToIsoDuration(totalSeconds);
 }
