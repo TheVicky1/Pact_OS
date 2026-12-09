@@ -140,7 +140,7 @@ function resolveZone(currentArousal: number, peakArousal: number): PerformanceZo
 export function evaluateYerkesDodsonPerformance(
   params: UrgencyParameters,
 ): YerkesDodsonPerformanceReport {
-  const { complexity, currentArousal } = params ?? ({} as UrgencyParameters);
+  const { complexity, currentArousal } = params;
   const optimalArousalTarget = resolvePeakArousal(complexity);
 
   assertArousalInBounds(currentArousal);
