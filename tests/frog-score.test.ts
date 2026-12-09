@@ -181,3 +181,19 @@ describe('rankMorningFrogTasks', () => {
     );
   });
 });
+
+describe('frog score precision', () => {
+  it('gives the same score to tasks with the same arithmetic total', () => {
+    assert.strictEqual(calculateFrogScore(task({ id: 'wide', cognitiveResistance: 1.6, impactScore: 1.1 })), 12.2);
+    assert.strictEqual(calculateFrogScore(task({ id: 'tall', cognitiveResistance: 1.2, impactScore: 1.5 })), 12.2);
+  });
+  it('ranks the higher impact task first when the scores are equal and no task is due', () => {
+    const result = rankMorningFrogTasks([
+      task({ id: 'low-impact', cognitiveResistance: 1.6, impactScore: 1.1 }),
+      task({ id: 'high-impact', cognitiveResistance: 1.2, impactScore: 1.5 }),
+    ]);
+    assert.strictEqual(result.rankedTasks[0].frogScore, result.rankedTasks[1].frogScore);
+    assert.deepStrictEqual(result.rankedTasks.map((t) => t.id), ['high-impact', 'low-impact']);
+    assert.strictEqual(result.primaryFrog?.id, 'high-impact');
+  });
+});

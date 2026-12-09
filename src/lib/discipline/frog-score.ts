@@ -57,9 +57,17 @@ const WEIGHT_PER_POINT = 4.5;
 const DUE_TODAY_BONUS = 10;
 const MAX_FROG_SCORE = 100;
 
-/** Rounds to 1 decimal place, matching the public precision contract. */
+/**
+ * Rounds to 1 decimal place, matching the public precision contract.
+ *
+ * Binary floating point leaves noise such as 12.149999999999999 next to
+ * 12.150000000000002 for the same arithmetic total. Rounding to six decimals
+ * first removes that noise, so two tasks with the same total get the same
+ * number and the ranker can compare the scores for equality.
+ */
 function roundTo1Decimal(value: number): number {
-  return Math.round(value * 10) / 10;
+  const denoised = Number(value.toFixed(6));
+  return Math.round(denoised * 10) / 10;
 }
 
 /**
