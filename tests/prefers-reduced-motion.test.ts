@@ -1,10 +1,10 @@
 /**
- * Unit tests for the usePrefersReducedMotion hook's event handling.
- * Exercises subscribeToReducedMotion directly with a fake MediaQueryList
- * rather than mounting the hook.
+ * Unit tests for the usePrefersReducedMotion hook's initial render and updates.
+ * The mounted-hook test exercises the production subscription; helper tests
+ * separately cover the query-reading and event-handling functions.
  */
 
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, it, vi } from 'vitest';
 import type { ReducedMotionQueryList } from '../src/hooks/use-prefers-reduced-motion';
 import assert from 'node:assert/strict';
@@ -46,6 +46,32 @@ describe('usePrefersReducedMotion', () => {
 
     assert.equal(valuesObservedDuringRender[0], true);
     assert.equal(result.current, true);
+  });
+
+  it('updates the mounted hook when the OS preference changes and removes its listener on unmount', () => {
+    const query = new FakeQueryList(false);
+    const addListener = vi.spyOn(query, 'addEventListener');
+    const removeListener = vi.spyOn(query, 'removeEventListener');
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: vi.fn(() => query),
+    });
+
+    const { result, unmount } = renderHook(() => usePrefersReducedMotion());
+    assert.equal(result.current, false);
+
+    const listener = addListener.mock.calls[0]?.[1];
+    assert.ok(listener, 'the mounted hook subscribes to the media query');
+
+    act(() => query.setMatches(true));
+    assert.equal(result.current, true);
+
+    act(() => query.setMatches(false));
+    assert.equal(result.current, false);
+
+    unmount();
+    assert.equal(removeListener.mock.calls.length, 1);
+    assert.equal(removeListener.mock.calls[0]?.[1], listener);
   });
 });
 
