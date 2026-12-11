@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
 export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
@@ -49,23 +49,30 @@ export function readInitialReducedMotion(
 /**
  * Returns true when the user's OS asks for reduced motion
  * (`prefers-reduced-motion: reduce`). Updates live if the preference changes.
- * The initial value is read synchronously on the first render so that mounted
- * animations see the correct `initial` state. Defaults to false during SSR and
- * when `matchMedia` is unavailable.
+ * Uses useSyncExternalStore: the server snapshot is `false` so SSR and the
+ * hydration pass match, and the real client value is read right after hydration.
  */
 export function usePrefersReducedMotion(): boolean {
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
-    readInitialReducedMotion(typeof window === 'undefined' ? undefined : window),
+  return useSyncExternalStore(
+    subscribeToStore,
+    getClientSnapshot,
+    getServerSnapshot,
   );
+}
 
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+function subscribeToStore(onStoreChange: () => void): () => void {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return () => {};
+  }
+  return subscribeToReducedMotion(window.matchMedia(REDUCED_MOTION_QUERY), () =>
+    onStoreChange(),
+  );
+}
 
-    return subscribeToReducedMotion(
-      window.matchMedia(REDUCED_MOTION_QUERY),
-      setPrefersReducedMotion,
-    );
-  }, []);
+function getClientSnapshot(): boolean {
+  return readInitialReducedMotion(typeof window === 'undefined' ? undefined : window);
+}
 
-  return prefersReducedMotion;
+function getServerSnapshot(): boolean {
+  return false;
 }

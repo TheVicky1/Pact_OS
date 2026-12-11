@@ -5,12 +5,12 @@
  */
 
 import { describe, it } from 'node:test';
+import type { ReducedMotionQueryList } from '../src/hooks/use-prefers-reduced-motion';
 import assert from 'node:assert/strict';
 import {
   REDUCED_MOTION_QUERY,
   readInitialReducedMotion,
   subscribeToReducedMotion,
-  ReducedMotionQueryList,
 } from '../src/hooks/use-prefers-reduced-motion';
 
 /** Fake MediaQueryList: holds listeners and fires them when `matches` changes. */
