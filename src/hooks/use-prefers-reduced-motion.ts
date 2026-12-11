@@ -64,9 +64,11 @@ function subscribeToStore(onStoreChange: () => void): () => void {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
     return () => {};
   }
-  return subscribeToReducedMotion(window.matchMedia(REDUCED_MOTION_QUERY), () =>
-    onStoreChange(),
-  );
+
+  const query = window.matchMedia(REDUCED_MOTION_QUERY);
+  const listener = () => onStoreChange();
+  query.addEventListener('change', listener);
+  return () => query.removeEventListener('change', listener);
 }
 
 function getClientSnapshot(): boolean {

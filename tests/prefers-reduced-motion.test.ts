@@ -4,14 +4,43 @@
  * rather than mounting the hook.
  */
 
-import { describe, it } from 'node:test';
+import { renderHook } from '@testing-library/react';
+import { afterEach, describe, it, vi } from 'vitest';
 import type { ReducedMotionQueryList } from '../src/hooks/use-prefers-reduced-motion';
 import assert from 'node:assert/strict';
 import {
   REDUCED_MOTION_QUERY,
   readInitialReducedMotion,
   subscribeToReducedMotion,
+  usePrefersReducedMotion,
 } from '../src/hooks/use-prefers-reduced-motion';
+
+const originalMatchMedia = window.matchMedia;
+
+afterEach(() => {
+  if (originalMatchMedia) {
+    Object.defineProperty(window, 'matchMedia', { configurable: true, value: originalMatchMedia });
+  } else {
+    delete (window as Partial<Window>).matchMedia;
+  }
+  vi.restoreAllMocks();
+});
+
+describe('usePrefersReducedMotion', () => {
+  it('reports the reduced-motion preference during the first mounted render', () => {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: vi.fn(() => ({
+        matches: true,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    });
+
+    const { result } = renderHook(() => usePrefersReducedMotion());
+    assert.equal(result.current, true);
+  });
+});
 
 /** Fake MediaQueryList: holds listeners and fires them when `matches` changes. */
 class FakeQueryList implements ReducedMotionQueryList {
