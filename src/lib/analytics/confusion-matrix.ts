@@ -83,7 +83,7 @@ function validateBeta(beta: unknown): number {
 
 /**
  * Rounds a ratio in [0, 1] to 4 decimal places using a
- * magnitude-aware floating-point correction.
+ * half-ULP magnitude-aware floating-point correction.
  */
 function roundTo4Decimals(value: number): number {
   if (value <= 0) {
@@ -91,7 +91,7 @@ function roundTo4Decimals(value: number): number {
   }
 
   const scaled = value * DECIMAL_SCALE;
-  const correction = Number.EPSILON * Math.abs(scaled);
+  const correction = 0.5 * Number.EPSILON * Math.abs(scaled);
   const rounded = Math.round(scaled + correction) / DECIMAL_SCALE;
 
   return Math.min(1, Math.max(0, rounded));
