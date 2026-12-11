@@ -37,7 +37,14 @@ describe('usePrefersReducedMotion', () => {
       })),
     });
 
-    const { result } = renderHook(() => usePrefersReducedMotion());
+    const valuesObservedDuringRender: boolean[] = [];
+    const { result } = renderHook(() => {
+      const value = usePrefersReducedMotion();
+      valuesObservedDuringRender.push(value);
+      return value;
+    });
+
+    assert.equal(valuesObservedDuringRender[0], true);
     assert.equal(result.current, true);
   });
 });
