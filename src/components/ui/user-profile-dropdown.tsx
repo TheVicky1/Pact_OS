@@ -75,6 +75,7 @@ export function UserProfileDropdown({
         onClick={() => setIsOpen((prev) => !prev)}
         aria-haspopup="menu"
         aria-expanded={isOpen}
+        aria-controls="user-account-menu"
         aria-label="User Account Menu"
         className={`flex items-center gap-2 h-9 pl-1.5 pr-2.5 rounded-xl text-xs font-medium border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#d4af37]/50 ${
           isOpen
@@ -105,6 +106,7 @@ export function UserProfileDropdown({
       {/* Account Dropdown Menu */}
       {isOpen && (
         <div
+          id="user-account-menu"
           role="menu"
           aria-label="User Account Options"
           className="absolute right-0 top-full mt-2 w-64 sm:w-72 rounded-3xl border border-white/[0.08] bg-[#121217]/95 backdrop-blur-2xl shadow-2xl shadow-black/80 p-3.5 space-y-3 z-50 animate-in fade-in zoom-in-95 duration-150"
