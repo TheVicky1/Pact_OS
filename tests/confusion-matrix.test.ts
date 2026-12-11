@@ -65,6 +65,20 @@ describe('evaluateConfusionMatrix (confusion-matrix.ts)', () => {
       const halfUpCheck = evaluateConfusionMatrix({ tp: 2223, fp: 17777, fn: 0, tn: 0 });
       assert.strictEqual(halfUpCheck.precision, 0.1112);
 
+      // True tie near scaled = 14.5: 29 / 20000 = 0.00145 -> 0.0015
+      const smallTieCheck = evaluateConfusionMatrix({ tp: 29, fp: 19971, fn: 0, tn: 0 });
+      assert.strictEqual(smallTieCheck.precision, 0.0015);
+
+      // Regression: strictly below midpoint (scaled = 14.499999999999996 < 14.5) must round to 0.0014
+      const belowMidpointCheck = evaluateConfusionMatrix({
+        tp: 203000000003,
+        fp: 139797000002066,
+        fn: 0,
+        tn: 0,
+      });
+      assert.strictEqual(belowMidpointCheck.precision, 0.0014);
+      assert.strictEqual(belowMidpointCheck.accuracy, 0.0014);
+
       // Tiny ratio underflow to 0 (scientific notation guard)
       const tinyCheck = evaluateConfusionMatrix({ tp: 1, fp: 200000, fn: 0, tn: 0 });
       assert.strictEqual(tinyCheck.precision, 0);
