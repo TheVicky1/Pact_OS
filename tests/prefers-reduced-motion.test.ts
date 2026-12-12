@@ -123,6 +123,16 @@ describe('usePrefersReducedMotion', () => {
     act(() => setForceReducedMotionPreference(false));
     assert.equal(result.current, false);
   });
+
+  it('keeps the in-memory override when storage reads work but writes fail', () => {
+    vi.spyOn(window.localStorage, 'setItem').mockImplementation(() => {
+      throw new Error('storage is full');
+    });
+
+    const { result } = renderHook(() => useForceReducedMotionPreference());
+    act(() => setForceReducedMotionPreference(true));
+    assert.equal(result.current, true);
+  });
 });
 
 /** Fake MediaQueryList: holds listeners and fires them when `matches` changes. */

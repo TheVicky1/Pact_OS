@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { GlobalErrorBoundary } from '@/components/ui';
@@ -38,7 +39,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <Script id="motion-preference-bootstrap" strategy="beforeInteractive">
+          {`try {
+            if (window.localStorage.getItem('pact.force-reduced-motion') === 'true') {
+              document.documentElement.setAttribute('data-reduced-motion', '');
+            }
+          } catch {
+            // Storage may be unavailable before hydration.
+          }`}
+        </Script>
+      </head>
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
         <ThemePreferenceSync />
         <MotionPreferenceSync />
