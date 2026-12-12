@@ -78,7 +78,17 @@ describe('calculateLoudnessNormalization', () => {
     assert.equal(DEFAULT_MAX_TRUE_PEAK_DBFS, -1);
   });
 
-  it('rejects non-numeric and NaN loudness values', () => {
+  it('never rounds peak-limited gain above the true-peak ceiling', () => {
+    // -1 - (-3.06) = 2.06 dB headroom; rounding up to 2.1 dB would push peak to -0.96 dBFS > -1 dBFS.
+    const result = calculateLoudnessNormalization(-23, -14, -1, -3.06);
+
+    assert.equal(result.gainDb, 2);
+    assert.equal(result.isPeakLimited, true);
+    assert.ok(-3.06 + result.gainDb <= -1);
+    assert.equal(result.linearMultiplier, Math.round(10 ** (2.06 / 20) * 10_000) / 10_000);
+  });
+
+  it('rejects non-numeric, NaN, and non-finite loudness values', () => {
     const normalize = calculateLoudnessNormalization as (
       measured: unknown,
       target?: unknown,
@@ -86,12 +96,12 @@ describe('calculateLoudnessNormalization', () => {
       measuredPeak?: unknown
     ) => ReturnType<typeof calculateLoudnessNormalization>;
 
-    for (const value of ['-23', null, undefined, NaN]) {
+    for (const value of ['-23', null, undefined, NaN, Infinity, -Infinity]) {
       assert.throws(() => normalize(value), TypeError);
     }
     // undefined is a valid "use the default" for the optional parameters,
-    // so only non-numeric values are rejected there.
-    for (const value of ['-23', null, NaN]) {
+    // so only non-numeric or non-finite values are rejected there.
+    for (const value of ['-23', null, NaN, Infinity, -Infinity]) {
       assert.throws(() => normalize(-23, value), TypeError);
       assert.throws(() => normalize(-23, -14, value), TypeError);
       assert.throws(() => normalize(-23, -14, -1, value), TypeError);

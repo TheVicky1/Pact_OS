@@ -24,8 +24,8 @@ export interface LoudnessNormalization {
 }
 
 function assertNumber(value: unknown, name: string): asserts value is number {
-  if (typeof value !== 'number' || Number.isNaN(value)) {
-    throw new TypeError(`${name} must be a number`);
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new TypeError(`${name} must be a finite number`);
   }
 }
 
@@ -54,8 +54,12 @@ export function calculateLoudnessNormalization(
     }
   }
 
-  const roundedGainDb = Math.round(gainDb * 10) / 10;
-  const linearMultiplier = Math.round(10 ** (roundedGainDb / 20) * 10_000) / 10_000;
+  // When peak-limited, floor to 0.1 dB so rounding never exceeds maxTruePeakDbfs.
+  const rawRounded = isPeakLimited
+    ? Math.floor(gainDb * 10) / 10
+    : Math.round(gainDb * 10) / 10;
+  const roundedGainDb = rawRounded === 0 ? 0 : rawRounded;
+  const linearMultiplier = Math.round(10 ** (gainDb / 20) * 10_000) / 10_000;
 
   return { gainDb: roundedGainDb, linearMultiplier, isPeakLimited };
 }
