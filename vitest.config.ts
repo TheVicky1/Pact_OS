@@ -15,6 +15,8 @@ export default defineConfig({
     setupFiles: ['./tests/setup.ts'],
     include: [
       'tests/**/*.test.tsx',
+      'tests/prefers-reduced-motion.test.ts',
+      'tests/pact-modal-reduced-motion.test.ts',
       'tests/constant-time.test.ts',
       'tests/elo-rating.test.ts',
       'tests/array-utils.test.ts',

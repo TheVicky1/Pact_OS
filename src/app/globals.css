@@ -191,3 +191,17 @@ button:focus-visible,
     transform: none !important;
   }
 }
+
+/* Settings can enable reduced motion even when the OS preference is off. */
+:root[data-reduced-motion] *,
+:root[data-reduced-motion] *::before,
+:root[data-reduced-motion] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+:root[data-reduced-motion] .glass-interactive:hover {
+  transform: none !important;
+}

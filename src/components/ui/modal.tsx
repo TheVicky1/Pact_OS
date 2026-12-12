@@ -3,6 +3,7 @@
 import React, { useEffect, useCallback, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
+import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 
 export interface ModalProps {
   isOpen: boolean;
@@ -32,6 +33,7 @@ export function Modal({
   showCloseButton = true,
   children,
 }: ModalProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
   const titleId = useId();
   const descId = useId();
 
@@ -71,10 +73,10 @@ export function Modal({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
           {/* Backdrop Blur Overlay */}
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
             onClick={closeOnBackdropClick ? onClose : undefined}
             className="fixed inset-0 bg-black/75 backdrop-blur-md"
             aria-hidden="true"
@@ -86,10 +88,10 @@ export function Modal({
             aria-modal="true"
             aria-labelledby={title ? titleId : undefined}
             aria-describedby={description ? descId : undefined}
-            initial={{ opacity: 0, scale: 0.95, y: 8 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.95, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 6 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 6 }}
+            transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             className={`relative w-full ${sizeStyles} bg-[rgba(18,18,23,0.95)] border border-white/[0.12] rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/80 backdrop-blur-2xl z-10 my-auto`}
           >
             {/* Header Area */}
