@@ -228,6 +228,7 @@ export function AppHeader({ userName, userEmail, timezone }: AppHeaderProps) {
             className="xl:hidden h-9 w-9 flex items-center justify-center text-zinc-400 hover:text-zinc-100 bg-zinc-900/40 hover:bg-zinc-800/80 border border-white/[0.06] rounded-xl focus-visible:outline-none cursor-pointer transition-colors"
             aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-navigation-drawer"
           >
             {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
@@ -236,7 +237,10 @@ export function AppHeader({ userName, userEmail, timezone }: AppHeaderProps) {
 
       {/* Responsive Mobile / Tablet Navigation Drawer */}
       {isMobileMenuOpen && (
-        <div className="xl:hidden border-t border-white/[0.08] bg-[#09090b]/95 backdrop-blur-2xl px-4 py-4 space-y-3 animate-in slide-in-from-top-2 duration-150">
+        <div
+          id="mobile-navigation-drawer"
+          className="xl:hidden border-t border-white/[0.08] bg-[#09090b]/95 backdrop-blur-2xl px-4 py-4 space-y-3 animate-in slide-in-from-top-2 duration-150"
+          >
           <nav aria-label="Mobile Navigation" className="flex flex-col space-y-1">
             {navItems.map((item) => (
               <Link
