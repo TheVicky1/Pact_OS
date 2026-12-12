@@ -27,6 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Batch 10 (`#739`–`#742`): Emergency fund runway calculator, Pomodoro streak combo bonus points multiplier, reading time & word count estimator, and human-readable byte size formatter (SI and IEC binary units).
   - Batch 11 (`#745`–`#752`): URL-safe slug generator, daily step count to calorie expenditure estimator, 20-20-20 eye strain & micro-break cadence scheduler, fair bill split divider with cent remainder balancing, linear amplitude to decibel attenuation converter, tiered badge milestone progression tracker, case-insensitive tag sanitizer & deduplicator, and pure array chunker & batch paginator.
 - **Community Contributions & Merged Features**:
+  - EBU R128 LUFS loudness gain normalizer (#886) by `@zaytrillinaudio`, Modal reduced-motion support & accessibility settings (#848) by Jay (`@jay23606`), Okapi BM25 relevance ranker (#895) by `@lb1192176991-lab`, and RFC 4648 / Crockford Base32 codec (#900) by `@fiqryx`.
+  - Navigation menu `aria-controls` accessibility (#901) by `@epangar`, binary confusion matrix evaluator (#902) by `@ethereal19`, and generic Disjoint Set / Union-Find utility (#890) by Jatin (`@CodeLikeJatin`).
+  - Unicode diacritics stripper (#904), integer-cents envelope budget rebalancer (#905), and natural language relative time formatter (#906) by Kartik (`@kartikbhai23`).
+  - RFC 5545 RRULE parser and UTC expander (#885) by `@etolip`, Yerkes-Dodson optimal arousal model (#889), and Eat-The-Frog priority ranker (#888).
   - Soundex phonetic code generator (#887) by Ilker Ekin (`@ilker-ekin`), Critical Chain timebox safety buffer (#833) by Naman Goyal (`@namangoyal176-10`), and Fitts's Law UI ergonomics scorer (#832) by Kripakara M N (`@KripakaraMN15`).
   - ISO 8601 duration parser and formatter (#846) by Amir (`@123-Amir`), Command Center command registry docs (#847) by `@CodedStars-hub`, and task priority preservation fix (#820) by Rupesh (`@RupeshMaster`).
   - Ebbinghaus forgetting curve scheduler (#821), MurmurHash3 x86 32-bit hash (#822), Epworth Sleepiness Scale scorer (#823), circadian IS/IV stability (#825), and Guttman scalogram evaluator (#826) by `@63896559`.
@@ -57,8 +61,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Deterministic category tag color palette generator (#576) by Ayaan Qazi (`@ayaan-qazi`).
   - Daily ritual step progress & completion calculator (#575) by Naman Goyal (`@namangoyal176-10`).
   - Comprehensive documentation guides for webhooks, troubleshooting, offline sync, PWA service workers, code review policy, timezone setup, and Supabase RLS (#544–#553) by Arthur Joseph Lawson (`@ArthurJosephLawson`).
-- **Community Contributors Hall of Fame Update**: Expanded `CONTRIBUTORS.md` recognizing all 72 community contributors and their specific merged pull requests across core engineering, accessibility, quality assurance, theming, and technical writing.
-- **Test Matrix Expansion**: Automated test matrix expanded to 145 complete test suites with 100% pass rate covering all domain validations, utilities, and security guarantees.
+- **Community Contributors Hall of Fame Update**: Expanded `CONTRIBUTORS.md` recognizing all 79 community contributors and their specific merged pull requests across core engineering, accessibility, quality assurance, theming, and technical writing.
+- **Test Matrix Expansion**: Automated test matrix expanded to 164 complete test suites with 100% pass rate covering all domain validations, utilities, and security guarantees.
 
 
 ## [0.2.0] - 2026-09-20

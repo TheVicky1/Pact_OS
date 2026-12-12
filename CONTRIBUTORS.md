@@ -28,7 +28,7 @@ The badge and avatar gallery below fetch live data automatically from GitHub whe
 
 ---
 
-## 🌟 Community Contributors (72 Total)
+## 🌟 Community Contributors (79 Total)
 
 As community pull requests are accepted and merged into PACT, contributors are permanently honored here in our Hall of Fame:
 
@@ -58,7 +58,7 @@ As community pull requests are accepted and merged into PACT, contributors are p
 - **Sahil Thakur** ([@sahilthakurr24](https://github.com/sahilthakurr24)) ([#602](https://github.com/TheVicky1/Pact_OS/pull/602)) — *Implemented verification PIN generator with Luhn check digit algorithm in `src/lib/accountability/pin-verifier.ts`*
 - **Gaurav Patil** ([@GauravPatil2515](https://github.com/GauravPatil2515)) ([#590](https://github.com/TheVicky1/Pact_OS/pull/590)) — *Implemented color hex alpha transparency utility in `src/lib/ui/hex-opacity.ts`*
 - **Ayaan Qazi** ([@ayaan-qazi](https://github.com/ayaan-qazi)) ([#576](https://github.com/TheVicky1/Pact_OS/pull/576)) — *Implemented deterministic category tag color palette generator in `src/lib/focus/tag-palette.ts`*
-- **Jay** ([@jay23606](https://github.com/jay23606)) ([#781](https://github.com/TheVicky1/Pact_OS/pull/781), [#785](https://github.com/TheVicky1/Pact_OS/pull/785), [#814](https://github.com/TheVicky1/Pact_OS/pull/814), [#816](https://github.com/TheVicky1/Pact_OS/pull/816)) — *Implemented safe Content-Disposition header builder, compact stopwatch time formatter, progressive commitment bond slashing curves, and Eisenhower quadrant classifier*
+- **Jay** ([@jay23606](https://github.com/jay23606)) ([#781](https://github.com/TheVicky1/Pact_OS/pull/781), [#785](https://github.com/TheVicky1/Pact_OS/pull/785), [#814](https://github.com/TheVicky1/Pact_OS/pull/814), [#816](https://github.com/TheVicky1/Pact_OS/pull/816), [#848](https://github.com/TheVicky1/Pact_OS/pull/848)) — *Implemented safe Content-Disposition header builder, compact stopwatch time formatter, progressive commitment bond slashing curves, Eisenhower quadrant classifier, and Modal reduced-motion support*
 - **Karthik Varma Ganaraju** ([@KarthikVarma19](https://github.com/KarthikVarma19)) ([#795](https://github.com/TheVicky1/Pact_OS/pull/795)) — *Implemented post-exercise Heart Rate Recovery (HRR) vagal reactivation index and clinical readiness scorer*
 - **Kavya Shah** ([@shahkavya23](https://github.com/shahkavya23)) ([#817](https://github.com/TheVicky1/Pact_OS/pull/817)) — *Implemented Hick-Hyman Law decision latency and choice overload clutter scorer*
 - **Kaustubh Barve** ([@KaustubhBarve](https://github.com/KaustubhBarve)) ([#791](https://github.com/TheVicky1/Pact_OS/pull/791)) — *Implemented debt snowball vs. avalanche payoff simulator in finance module*
@@ -81,6 +81,13 @@ As community pull requests are accepted and merged into PACT, contributors are p
 - **Youssef Emad** ([@youssefemad-dev](https://github.com/youssefemad-dev)) ([#310](https://github.com/TheVicky1/Pact_OS/pull/310)) — *Implemented global React error boundary component with graceful fallback rendering*
 - **Marco Schulz** ([@marcoschulzcheck24](https://github.com/marcoschulzcheck24)) ([#454](https://github.com/TheVicky1/Pact_OS/pull/454)) — *Standardized empty focus history state in `src/features/focus/components/focus-history-card.tsx`*
 - **Kevin Lozada Santos** ([@kevin-lozada-santos](https://github.com/kevin-lozada-santos)) ([#47](https://github.com/TheVicky1/Pact_OS/pull/47)) — *Fixed category balance clamping and preserved overage display in Budget Discipline Card*
+- **Kartik** ([@kartikbhai23](https://github.com/kartikbhai23)) ([#904](https://github.com/TheVicky1/Pact_OS/pull/904), [#905](https://github.com/TheVicky1/Pact_OS/pull/905), [#906](https://github.com/TheVicky1/Pact_OS/pull/906)) — *Implemented Unicode diacritics stripper & search normalizer, integer-cents envelope budget rebalancer, and natural language relative time formatter*
+- **Jatin** ([@CodeLikeJatin](https://github.com/CodeLikeJatin)) ([#890](https://github.com/TheVicky1/Pact_OS/pull/890)) — *Implemented generic Disjoint Set (Union-Find) data structure utility in `src/lib/data/union-find.ts`*
+- **@ethereal19** ([@ethereal19](https://github.com/ethereal19)) ([#902](https://github.com/TheVicky1/Pact_OS/pull/902)) — *Implemented binary confusion matrix precision, recall, and F-beta score evaluator in `src/lib/analytics/confusion-matrix.ts`*
+- **@fiqryx** ([@fiqryx](https://github.com/fiqryx)) ([#900](https://github.com/TheVicky1/Pact_OS/pull/900)) — *Implemented RFC 4648 and Crockford Base32 encoder and decoder in `src/lib/data/base32.ts`*
+- **@etolip** ([@etolip](https://github.com/etolip)) ([#885](https://github.com/TheVicky1/Pact_OS/pull/885)) — *Implemented RFC 5545 RRULE parser and UTC expander in `src/lib/time/recurrence-rrule.ts`*
+- **@zaytrillinaudio** ([@zaytrillinaudio](https://github.com/zaytrillinaudio)) ([#886](https://github.com/TheVicky1/Pact_OS/pull/886)) — *Implemented EBU R128 / ITU-R BS.1770 loudness gain normalizer in `src/lib/audio/lufs-loudness.ts`*
+- **@lb1192176991-lab** ([@lb1192176991-lab](https://github.com/lb1192176991-lab)) ([#895](https://github.com/TheVicky1/Pact_OS/pull/895)) — *Implemented pure Okapi BM25 relevance ranker in `src/lib/search/bm25-ranker.ts`*
 
 ### ♿ Accessibility (a11y) & UI Ergonomics
 - **Jary Winters** ([@JaryWinters](https://github.com/JaryWinters)) ([#707](https://github.com/TheVicky1/Pact_OS/pull/707), [#708](https://github.com/TheVicky1/Pact_OS/pull/708), [#712](https://github.com/TheVicky1/Pact_OS/pull/712), [#713](https://github.com/TheVicky1/Pact_OS/pull/713)) — *Enhanced accessibility across focus timer controls, keyboard shortcuts tooltips, finance category color picker high-contrast focus rings, and screen reader radio group labels*
@@ -88,6 +95,7 @@ As community pull requests are accepted and merged into PACT, contributors are p
 - **Abirami Prabhakar** ([@abirami-prabhakar](https://github.com/abirami-prabhakar)) ([#123](https://github.com/TheVicky1/Pact_OS/pull/123), [#125](https://github.com/TheVicky1/Pact_OS/pull/125), [#129](https://github.com/TheVicky1/Pact_OS/pull/129)) — *Standardized hover elevation & gold border on streak summary card, corrected zero-state pluralization in daily cadence widget, and added duplicate tag deduplication tests*
 - **Krishna** ([@krishna2707](https://github.com/krishna2707)) ([#614](https://github.com/TheVicky1/Pact_OS/pull/614)) — *Implemented media box-fit aspect ratio calculator in `src/lib/ui/box-fit.ts`*
 - **Aaqib Hafeez Khan** ([@Aaqibhafeezkhan](https://github.com/Aaqibhafeezkhan)) ([#613](https://github.com/TheVicky1/Pact_OS/pull/613)) — *Added live region announcement for project accent color swatches and selection states*
+- **@epangar** ([@epangar](https://github.com/epangar)) ([#901](https://github.com/TheVicky1/Pact_OS/pull/901)) — *Added `aria-controls` and matching IDs to navigation menu triggers in `AppHeader` and `UserProfileDropdown`*
 
 ### 🧪 Testing & Quality Assurance
 - **Ravi Modiya** ([@ravimodiya](https://github.com/ravimodiya)) ([#622](https://github.com/TheVicky1/Pact_OS/pull/622), [#623](https://github.com/TheVicky1/Pact_OS/pull/623), [#654](https://github.com/TheVicky1/Pact_OS/pull/654)) — *Added edge-case unit test suites for fractional timestamp precision, low battery threshold levels, and currency money formatting*
