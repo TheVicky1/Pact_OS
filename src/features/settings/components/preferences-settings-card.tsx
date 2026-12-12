@@ -7,6 +7,10 @@ import { updateWorkspacePreferencesAction } from '@/features/settings/actions';
 import { applyFontScale, FontScale } from '@/lib/ui/font-scale';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import {
+  setForceReducedMotionPreference,
+  useForceReducedMotionPreference,
+} from '@/hooks/use-prefers-reduced-motion';
 
 export interface PreferencesSettingsCardProps {
   preferences: WorkspacePreferences;
@@ -21,6 +25,7 @@ const FONT_SCALE_OPTIONS: { value: FontScale; label: string; sampleClassName: st
 
 export function PreferencesSettingsCard({ preferences }: PreferencesSettingsCardProps) {
   const [fontScale, setFontScale] = useState(preferences.fontScale);
+  const forceReducedMotion = useForceReducedMotionPreference();
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'error';
     message: string;
@@ -63,7 +68,7 @@ export function PreferencesSettingsCard({ preferences }: PreferencesSettingsCard
 
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#121217] border border-white/[0.06] text-xs text-zinc-300 self-start sm:self-auto">
           <Accessibility className="w-3.5 h-3.5 text-[#d4af37]" />
-          <span>Synced Across Devices</span>
+          <span>Font size synced across devices</span>
         </div>
       </div>
 
@@ -124,6 +129,27 @@ export function PreferencesSettingsCard({ preferences }: PreferencesSettingsCard
               );
             })}
           </div>
+        </fieldset>
+
+        <fieldset className="space-y-3">
+          <legend className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+            Accessibility
+          </legend>
+          <label className="flex items-start gap-3 rounded-2xl border border-white/[0.08] bg-zinc-900/60 p-4 cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#d4af37]">
+            <input
+              type="checkbox"
+              role="switch"
+              checked={forceReducedMotion}
+              onChange={(event) => setForceReducedMotionPreference(event.target.checked)}
+              className="mt-0.5 h-4 w-4 accent-[#d4af37]"
+            />
+            <span className="space-y-1">
+              <span className="block text-sm font-semibold text-zinc-100">Always reduce motion</span>
+              <span className="block text-xs text-zinc-400">
+                Disable animations even when your operating system allows them. Its reduced-motion preference is always respected.
+              </span>
+            </span>
+          </label>
         </fieldset>
 
         {/* Submit Action */}

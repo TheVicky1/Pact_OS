@@ -5,19 +5,41 @@
  */
 
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, describe, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, it, vi } from 'vitest';
 import type { ReducedMotionQueryList } from '../src/hooks/use-prefers-reduced-motion';
 import assert from 'node:assert/strict';
 import {
+  FORCE_REDUCED_MOTION_KEY,
   REDUCED_MOTION_QUERY,
   readInitialReducedMotion,
+  setForceReducedMotionPreference,
   subscribeToReducedMotion,
+  useForceReducedMotionPreference,
   usePrefersReducedMotion,
 } from '../src/hooks/use-prefers-reduced-motion';
 
 const originalMatchMedia = window.matchMedia;
+const localStorageValues = new Map<string, string>();
+
+beforeEach(() => {
+  localStorageValues.clear();
+  Object.defineProperty(window, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (key: string) => localStorageValues.get(key) ?? null,
+      setItem: (key: string, value: string) => localStorageValues.set(key, String(value)),
+      removeItem: (key: string) => localStorageValues.delete(key),
+      clear: () => localStorageValues.clear(),
+      key: (index: number) => Array.from(localStorageValues.keys())[index] ?? null,
+      get length() {
+        return localStorageValues.size;
+      },
+    } as Storage,
+  });
+});
 
 afterEach(() => {
+  localStorageValues.delete(FORCE_REDUCED_MOTION_KEY);
   if (originalMatchMedia) {
     Object.defineProperty(window, 'matchMedia', { configurable: true, value: originalMatchMedia });
   } else {
@@ -72,6 +94,34 @@ describe('usePrefersReducedMotion', () => {
     unmount();
     assert.equal(removeListener.mock.calls.length, 1);
     assert.equal(removeListener.mock.calls[0]?.[1], listener);
+  });
+
+  it('lets the Settings override enable reduced motion when the OS preference is off', () => {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: vi.fn(() => ({
+        matches: false,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    });
+
+    const { result } = renderHook(() => usePrefersReducedMotion());
+    assert.equal(result.current, false);
+
+    act(() => setForceReducedMotionPreference(true));
+    assert.equal(result.current, true);
+  });
+
+  it('reflects and clears the explicit Settings override', () => {
+    const { result } = renderHook(() => useForceReducedMotionPreference());
+    assert.equal(result.current, false);
+
+    act(() => setForceReducedMotionPreference(true));
+    assert.equal(result.current, true);
+
+    act(() => setForceReducedMotionPreference(false));
+    assert.equal(result.current, false);
   });
 });
 

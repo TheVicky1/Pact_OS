@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { GlobalErrorBoundary } from '@/components/ui';
 import { ThemePreferenceSync } from '@/lib/theme/theme-preference-sync';
+import { MotionPreferenceSync } from '@/lib/ui/motion-preference-sync';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -40,6 +41,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
         <ThemePreferenceSync />
+        <MotionPreferenceSync />
         <GlobalErrorBoundary>
           {children}
         </GlobalErrorBoundary>
