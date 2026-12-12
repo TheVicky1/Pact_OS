@@ -110,8 +110,13 @@ export function consumeTokens(
     state.tokens + elapsedSeconds * config.refillRatePerSecond
   );
 
-  if (refilled >= effectiveCost) {
-    const remainingTokens = refilled - effectiveCost;
+  const scale = Math.max(Math.abs(refilled), Math.abs(effectiveCost));
+  const epsilon = Number.EPSILON * scale;
+  if (refilled + epsilon >= effectiveCost) {
+    let remainingTokens = refilled - effectiveCost;
+    if (remainingTokens < 0 && remainingTokens > -epsilon) {
+      remainingTokens = 0;
+    }
     return {
       allowed: true,
       remainingTokens,
@@ -123,9 +128,9 @@ export function consumeTokens(
     };
   }
 
-  const retryAfterMs = Math.ceil(
+  const retryAfterMs = Math.max(1, Math.ceil(
     ((effectiveCost - refilled) / config.refillRatePerSecond) * 1000
-  );
+  ));
   return {
     allowed: false,
     remainingTokens: refilled,

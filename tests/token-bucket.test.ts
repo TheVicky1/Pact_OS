@@ -9,6 +9,9 @@ import {
 
 const CONFIG: TokenBucketConfig = { capacity: 10, refillRatePerSecond: 1 };
 
+const FP_CAPACITY: number = 0.3;
+const FP_RATE: number = 1;
+
 describe("createTokenBucket", () => {
   it("creates a full bucket at the given timestamp", () => {
     const state = createTokenBucket(CONFIG, 1000);
@@ -250,5 +253,60 @@ describe("consumeTokens - validation", () => {
     assert.throws(() => consumeTokens(state, CONFIG, 1, NaN), RangeError);
     assert.throws(() => consumeTokens(state, CONFIG, 1, Infinity), RangeError);
     assert.throws(() => consumeTokens(state, CONFIG, 1, -Infinity), RangeError);
+  });
+});
+
+describe("consumeTokens - floating-point regression", () => {
+  it("handles floating-point error at consumption boundary (0.3 capacity)", () => {
+    const config: TokenBucketConfig = { capacity: FP_CAPACITY, refillRatePerSecond: FP_RATE };
+    // Consume 0.1 from a fresh bucket at timestamp 0
+    let state = createTokenBucket(config, 0);
+    let result = consumeTokens(state, config, 0.1, 0);
+    assert.equal(result.allowed, true);
+    assert.ok(result.remainingTokens >= 0.1999, "remainingTokens should be near 0.2");
+    assert.equal(result.retryAfterMs, 0);
+
+    // Consume 0.2 at the same timestamp with the remaining balance
+    state = result.nextState;
+    result = consumeTokens(state, config, 0.2, 0);
+    assert.equal(result.allowed, true, "consuming 0.2 should succeed after consuming 0.1 from 0.3 capacity");
+    assert.ok(result.remainingTokens >= 0, "remainingTokens should be non-negative");
+  });
+
+  it("handles floating-point error on retry at reported deadline", () => {
+    const config: TokenBucketConfig = { capacity: 1, refillRatePerSecond: 0.05 };
+    // Empty state at 0, cost 1, first timestamp 7
+    let state: TokenBucketState = { tokens: 0, lastRefillMs: 0 };
+    let result = consumeTokens(state, config, 1, 7);
+    assert.equal(result.allowed, false);
+    assert.equal(result.retryAfterMs, 19993);
+
+    // After waiting 19993ms, bucket should have ~1 token; retry at 20000 succeeds
+    state = result.nextState;
+    result = consumeTokens(state, config, 1, 20000);
+    assert.equal(result.allowed, true, "retrying at 20000 should succeed after 19993ms delay");
+    assert.equal(result.retryAfterMs, 0);
+
+    // Bucket is now empty after consumption; retry at 20001 needs more refill time
+    state = result.nextState;
+    result = consumeTokens(state, config, 1, 20001);
+    assert.equal(result.allowed, false, "retrying at 20001 should fail as bucket is empty");
+  });
+});
+
+describe("consumeTokens - denied regression", () => {
+  it("enforces minimum retryAfterMs of 1 on denied path", () => {
+    const config: TokenBucketConfig = { capacity: 1e-300, refillRatePerSecond: 1e24 };
+    const state: TokenBucketState = { tokens: 0, lastRefillMs: 0 };
+    const result = consumeTokens(state, config, 1e-300, 0);
+    assert.equal(result.allowed, false);
+    // Minimum delay should be 1ms, not 0
+    assert.equal(result.retryAfterMs, 1, "retryAfterMs should be at least 1");
+  });
+
+  it("does not allow consumption when cost exceeds capacity", () => {
+    const config: TokenBucketConfig = { capacity: 1e-300, refillRatePerSecond: 1e24 };
+    const state: TokenBucketState = { tokens: 0, lastRefillMs: 0 };
+    assert.throws(() => consumeTokens(state, config, 1, 0), RangeError, "cost must not exceed capacity");
   });
 });
