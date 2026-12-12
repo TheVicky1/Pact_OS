@@ -25,6 +25,51 @@ function stripLineEnding(line: string): string {
   return line.endsWith('\r') ? line.slice(0, -1) : line;
 }
 
+// Matches every numeric form String(finiteNumber) can emit (including
+// exponent notation such as "1e+21" / "1e-7"), so serialized numbers
+// parse back as numbers instead of strings.
+const NUMERIC_RE = /^-?(?:\d+\.?\d*|\d*\.\d+)(?:[eE][+-]?\d+)?$/;
+
+function decodeDoubleQuoted(inner: string): string {
+  let out = '';
+  for (let i = 0; i < inner.length; i += 1) {
+    const ch = inner[i];
+    if (ch !== '\\' || i + 1 >= inner.length) {
+      out += ch;
+      continue;
+    }
+    const next = inner[i + 1];
+    if (next === 'n') out += '\n';
+    else if (next === 'r') out += '\r';
+    else if (next === 't') out += '\t';
+    else if (next === '"') out += '"';
+    else if (next === '\\') out += '\\';
+    else out += ch + next;
+    i += 1;
+  }
+  return out;
+}
+
+function decodeSingleQuoted(inner: string): string {
+  let out = '';
+  for (let i = 0; i < inner.length; i += 1) {
+    const ch = inner[i];
+    const next = inner[i + 1];
+    if (next === undefined) {
+      out += ch;
+    } else if (ch === "'" && next === "'") {
+      out += "'";
+      i += 1;
+    } else if (ch === '\\' && (next === "'" || next === '\\')) {
+      out += next;
+      i += 1;
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+
 function parseScalar(raw: string): FrontmatterValue {
   const value = raw.trim();
 
@@ -34,15 +79,9 @@ function parseScalar(raw: string): FrontmatterValue {
   ) {
     const quote = value[0];
     const inner = value.slice(1, -1);
-    if (quote === '"') {
-      return inner
-        .replace(/\\n/g, '\n')
-        .replace(/\\r/g, '\r')
-        .replace(/\\t/g, '\t')
-        .replace(/\\"/g, '"')
-        .replace(/\\\\/g, '\\');
-    }
-    return inner.replace(/\\'/g, "'").replace(/\\\\/g, '\\');
+    // Single left-to-right pass: chained replaces mis-decode "\\n"
+    // (escaped backslash + "n") as "\" + newline.
+    return quote === '"' ? decodeDoubleQuoted(inner) : decodeSingleQuoted(inner);
   }
 
   if (value === 'true') {
@@ -52,7 +91,7 @@ function parseScalar(raw: string): FrontmatterValue {
     return false;
   }
 
-  if (value !== '' && /^-?(?:\d+\.?\d*|\d*\.?\d+)$/.test(value)) {
+  if (value !== '' && NUMERIC_RE.test(value)) {
     const num = Number(value);
     if (Number.isFinite(num)) {
       return num;
@@ -75,7 +114,7 @@ function serializeScalar(value: FrontmatterValue): string {
     value !== value.trim() ||
     value === 'true' ||
     value === 'false' ||
-    /^-?(?:\d+\.?\d*|\d*\.?\d+)$/.test(value) ||
+    NUMERIC_RE.test(value) ||
     value.includes('\n') ||
     value.includes('\r') ||
     value.includes('\t') ||
@@ -189,6 +228,18 @@ export function serializeFrontmatter(
   for (const [key, value] of Object.entries(data)) {
     if (typeof key !== 'string' || key.trim() === '') {
       throw new TypeError('data keys must be non-empty strings');
+    }
+    // Keys that cannot survive a serialize/parse round-trip (a colon
+    // splits key/value, a newline or leading "#" corrupts the block,
+    // padding is trimmed on parse) must be rejected, not emitted.
+    if (
+      key !== key.trim() ||
+      key.startsWith('#') ||
+      key.includes(':') ||
+      key.includes('\n') ||
+      key.includes('\r')
+    ) {
+      throw new TypeError(`Invalid frontmatter key "${key}"`);
     }
     if (!isFrontmatterValue(value)) {
       throw new TypeError(`Invalid frontmatter value for key "${key}"`);

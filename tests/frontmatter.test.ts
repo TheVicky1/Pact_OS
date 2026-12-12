@@ -124,6 +124,25 @@ describe('frontmatter parse/serialize', () => {
       assert.deepStrictEqual(result.data, { title: 'Ok' });
     });
 
+    it('parses exponent-notation numbers as finite numbers', () => {
+      const md = '---\nbig: 1e+21\nsmall: 1e-7\nplain: 1e3\n---\n';
+      const result = parseFrontmatter(md);
+      assert.deepStrictEqual(result.data, { big: 1e21, small: 1e-7, plain: 1000 });
+    });
+
+    it('decodes double-quoted escapes in a single left-to-right pass', () => {
+      // YAML text "a\\nb" is a backslash + "n", not a backslash + newline.
+      const md = '---\nk: "a\\\\nb"\npath: "\\\\path\\\\to: x"\n---\nC';
+      const result = parseFrontmatter(md);
+      assert.deepStrictEqual(result.data, { k: 'a\\nb', path: '\\path\\to: x' });
+    });
+
+    it("decodes doubled single quotes in single-quoted strings", () => {
+      const md = "---\nname: 'it''s'\n---\nC";
+      const result = parseFrontmatter(md);
+      assert.deepStrictEqual(result.data, { name: "it's" });
+    });
+
     it('parses negative and decimal numbers as finite numbers', () => {
       const md = '---\nneg: -5\ndec: 0.25\nlead: .5\ntrail: 5.\n---\n';
       const result = parseFrontmatter(md);
@@ -189,6 +208,13 @@ describe('frontmatter parse/serialize', () => {
       assert.throws(() => serializeFrontmatter({ '': 'x' }, ''), TypeError);
       assert.throws(() => serializeFrontmatter({ '   ': 'x' }, ''), TypeError);
     });
+
+    it('throws TypeError for keys that cannot round-trip', () => {
+      assert.throws(() => serializeFrontmatter({ 'a:b': 'v' }, ''), TypeError);
+      assert.throws(() => serializeFrontmatter({ '#k': 'v' }, ''), TypeError);
+      assert.throws(() => serializeFrontmatter({ ' k ': 'v' }, ''), TypeError);
+      assert.throws(() => serializeFrontmatter({ 'a\nb': 'v' }, ''), TypeError);
+    });
   });
 
   describe('serializeFrontmatter - serialization', () => {
@@ -252,6 +278,19 @@ describe('frontmatter parse/serialize', () => {
       const parsed = parseFrontmatter(serialized);
       assert.deepStrictEqual(parsed.data, input);
       assert.strictEqual(parsed.content, content);
+    });
+
+    it('round-trips backslash escapes and exponent numbers', () => {
+      const input = {
+        literal: 'a\\nb:c',
+        tabbed: 'a\\tb:c',
+        big: 1e21,
+        small: 1e-7,
+        expLike: '1e3',
+      };
+      const parsed = parseFrontmatter(serializeFrontmatter(input, 'Body'));
+      assert.deepStrictEqual(parsed.data, input);
+      assert.strictEqual(parsed.content, 'Body');
     });
 
     it('round-trips values containing quotes and newlines', () => {
