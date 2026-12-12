@@ -143,6 +143,24 @@ describe('frontmatter parse/serialize', () => {
       assert.deepStrictEqual(result.data, { name: "it's" });
     });
 
+    it('stores __proto__ as an own data property', () => {
+      const result = parseFrontmatter('---\n__proto__: x\nsafe: 1\n---\n');
+      assert.strictEqual(Object.getPrototypeOf(result.data), Object.prototype);
+      const descriptor = Object.getOwnPropertyDescriptor(result.data, '__proto__');
+      assert.ok(descriptor?.enumerable);
+      assert.strictEqual(descriptor?.value, 'x');
+      assert.strictEqual(result.data.safe, 1);
+    });
+
+    it('rejects long digit runs without quadratic backtracking', () => {
+      const value = `${'1'.repeat(100_000)}x`;
+      const start = Date.now();
+      const result = parseFrontmatter(`---\nvalue: ${value}\n---\n`);
+      const elapsed = Date.now() - start;
+      assert.strictEqual(result.data.value, value);
+      assert.ok(elapsed < 1500, `numeric detection took ${elapsed}ms`);
+    });
+
     it('parses negative and decimal numbers as finite numbers', () => {
       const md = '---\nneg: -5\ndec: 0.25\nlead: .5\ntrail: 5.\n---\n';
       const result = parseFrontmatter(md);
@@ -257,6 +275,18 @@ describe('frontmatter parse/serialize', () => {
         hash: 'a # b',
         dash: '-starts',
       });
+    });
+
+    it('emits the entries captured during validation', () => {
+      let reads = 0;
+      const data = Object.defineProperty({}, 'n', {
+        enumerable: true,
+        get() {
+          reads += 1;
+          return reads === 1 ? 1 : Infinity;
+        },
+      }) as Record<string, number>;
+      assert.strictEqual(serializeFrontmatter(data, ''), '---\nn: 1\n---\n');
     });
 
     it('serializes numeric and boolean values', () => {

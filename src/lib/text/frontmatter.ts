@@ -27,8 +27,9 @@ function stripLineEnding(line: string): string {
 
 // Matches every numeric form String(finiteNumber) can emit (including
 // exponent notation such as "1e+21" / "1e-7"), so serialized numbers
-// parse back as numbers instead of strings.
-const NUMERIC_RE = /^-?(?:\d+\.?\d*|\d*\.\d+)(?:[eE][+-]?\d+)?$/;
+// parse back as numbers instead of strings. The alternatives are disjoint
+// so a non-numeric suffix cannot trigger quadratic backtracking.
+const NUMERIC_RE = /^-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 
 function decodeDoubleQuoted(inner: string): string {
   let out = '';
@@ -202,7 +203,14 @@ export function parseFrontmatter(markdown: string): ParsedFrontmatter {
       continue;
     }
 
-    data[key] = parseScalar(rawValue);
+    // Define an own data property: a plain assignment for "__proto__"
+    // would invoke the inherited setter and drop the parsed value.
+    Object.defineProperty(data, key, {
+      value: parseScalar(rawValue),
+      enumerable: true,
+      writable: true,
+      configurable: true,
+    });
   }
 
   const content = markdown.slice(closingLineEnd);
@@ -225,7 +233,11 @@ export function serializeFrontmatter(
     throw new TypeError('content must be a string');
   }
 
-  for (const [key, value] of Object.entries(data)) {
+  // Capture entries once: an enumerable getter must not return a different
+  // value during serialization than the one that was validated.
+  const entries = Object.entries(data);
+
+  for (const [key, value] of entries) {
     if (typeof key !== 'string' || key.trim() === '') {
       throw new TypeError('data keys must be non-empty strings');
     }
@@ -247,8 +259,7 @@ export function serializeFrontmatter(
   }
 
   const lines: string[] = ['---'];
-  for (const key of Object.keys(data)) {
-    const value = data[key] as FrontmatterValue;
+  for (const [key, value] of entries) {
     lines.push(`${key}: ${serializeScalar(value)}`);
   }
   lines.push('---');
