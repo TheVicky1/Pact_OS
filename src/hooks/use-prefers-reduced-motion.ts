@@ -6,7 +6,7 @@ export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 export const FORCE_REDUCED_MOTION_KEY = 'pact.force-reduced-motion';
 const MOTION_PREFERENCE_CHANGE_EVENT = 'pact:motion-preference-change';
 let inMemoryForceReducedMotion = false;
-let failedToPersistForceReducedMotion = false
+let failedToPersistForceReducedMotion = false;
 
 /**
  * Minimal structural shape of a `MediaQueryList`. Described locally so the
