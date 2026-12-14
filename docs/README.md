@@ -43,6 +43,7 @@ docs/
 ├── FEATURES.md                         # Inventory of 14 Core Product Systems & Status Matrix
 ├── ARCHITECTURE.md                     # System Architecture, Tech Stack & Data Flow
 ├── DATA_MODEL.md                       # Relational Schemas, Constraints, Indexes & RLS
+├── DATA_PORTABILITY.md                 # 💾 Data Export & Portability Backup Format, ZIP Bundles & Restore Validation
 ├── INTEGRATIONS.md                     # External Proof Connectors (Google Calendar, GitHub, LeetCode, Codeforces)
 ├── SECURITY.md                         # Security Matrix, Zero-Trust Boundaries & Sanitization
 ├── SUPABASE_SECURITY.md                # 🔐 Service Role Key Usage & RLS Policy Best Practices
@@ -78,6 +79,7 @@ docs/
 ### 2. Engineering & Architecture
 - [**System Architecture**](./ARCHITECTURE.md): Next.js 16 App Router structure, Server Actions, state management, and cron infrastructure.
 - [**Data Model & Relational Schemas**](./DATA_MODEL.md): Postgres tables, foreign keys, lifecycle constraints, and RLS policies.
+- [**Data Portability & Export Format**](./DATA_PORTABILITY.md): JSON/ZIP backup format, pure-TypeScript ZIP builder, Zod import validation, and restore guardrails.
 - [**Integrations & External Proofs**](./INTEGRATIONS.md): Bi-directional Google Calendar sync, GitHub, LeetCode, and Codeforces connectors.
 - [**Security & Zero-Trust Boundaries**](./SECURITY.md): 28-point security checklist, zero-trust server boundaries, and confidential consequence masking.
 - [**Supabase Security & RLS**](./SUPABASE_SECURITY.md): Service role vs publishable key, `auth.uid()` RLS policies, and timing-safe cron token protection.
