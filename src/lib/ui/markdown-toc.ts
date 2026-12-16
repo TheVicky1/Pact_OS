@@ -5,16 +5,51 @@ export interface TocEntry {
   line: number;
 }
 
+function removeInlineMarkdown(text: string): string {
+  return text
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/`([^`]*)`/g, "$1")
+    .replace(/~~([^~]+)~~/g, "$1")
+    .replace(/(^|[^\p{L}\p{N}\p{M}_])_([^_]+)_/gu, "$1$2")
+    .replace(/\*([^*]+)\*/g, "$1");
+}
+
+function removeHtmlTags(text: string): string {
+  let result = "";
+  let cursor = 0;
+
+  while (cursor < text.length) {
+    const tagStart = text.indexOf("<", cursor);
+    if (tagStart === -1) {
+      result += text.slice(cursor);
+      break;
+    }
+
+    const tagEnd = text.indexOf(">", tagStart + 1);
+    if (tagEnd === -1) {
+      result += text.slice(cursor);
+      break;
+    }
+
+    result += text.slice(cursor, tagStart);
+    cursor = tagEnd + 1;
+  }
+
+  return result;
+}
+
 export function extractMarkdownToc(markdown: string): TocEntry[] {
   const entries: TocEntry[] = [];
   const usedSlugs = new Set<string>();
+  const nextSuffixes = new Map<string, number>();
   const lines = markdown.split(/\r?\n/);
 
   let fenceChar: "`" | "~" | null = null;
   let fenceLength = 0;
 
   for (const [index, currentLine] of lines.entries()) {
-    const fenceMatch = currentLine.match(/^\s{0,3}(`{3,}|~{3,})(.*)$/);
+    const fenceMatch = currentLine.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
 
     if (fenceMatch) {
       const marker = fenceMatch[1];
@@ -45,7 +80,7 @@ export function extractMarkdownToc(markdown: string): TocEntry[] {
 
 
     const headingMatch = currentLine.match(
-      /^\s{0,3}(#{1,6})(?:[ \t]+([^\n]*))?$/
+      /^ {0,3}(#{1,6})(?:[ \t]+([^\n]*))?$/
     );
 
     if (!headingMatch) {
@@ -63,20 +98,28 @@ export function extractMarkdownToc(markdown: string): TocEntry[] {
       continue;
     }
 
-    const baseSlug = text
+    const baseSlug = removeHtmlTags(removeInlineMarkdown(text))
       .toLowerCase()
-      .replace(/<[^>]*>/g, "")
       .replace(/[^\p{L}\p{N}\p{M}_ -]/gu, "")
       .replace(/ /g, "-");
 
     let slug = baseSlug;
-    let suffix = 0;
+    let suffix = nextSuffixes.get(baseSlug) ?? 0;
+
+    if (usedSlugs.has(slug)) {
+      if (suffix === 0) {
+        suffix = 1;
+      }
+
+      slug = `${baseSlug}-${suffix}`;
+    }
 
     while (usedSlugs.has(slug)) {
       suffix++;
       slug = `${baseSlug}-${suffix}`;
     }
 
+    nextSuffixes.set(baseSlug, Math.max(suffix + 1, 1));
     usedSlugs.add(slug);
 
     entries.push({

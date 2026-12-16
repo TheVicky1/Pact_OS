@@ -33,6 +33,10 @@ test('generates GitHub-style slugs', () => {
     ['# Hello World!', 'hello-world'],
     ['# Información sobre Japón 日本語', 'información-sobre-japón-日本語'],
     ['# Hello <em>World</em>', 'hello-world'],
+    ['# _italics_', 'italics'],
+    ['# *italics*', 'italics'],
+    ['# [Linked text](https://example.com)', 'linked-text'],
+    ['# `inline code`', 'inline-code'],
     ['# foo_bar', 'foo_bar'],
     ['# Foo  Bar', 'foo--bar'],
     ['# 😄 emoji', '-emoji'],
@@ -150,6 +154,46 @@ test('requires closing fence to match character and minimum length', () => {
   assert.deepStrictEqual(
     result.map(({ text }) => text),
     ['Outside fence']
+  );
+});
+
+test('does not treat leading tabs as indentation', () => {
+  const markdown = [
+    '\t# Not a heading',
+    '# \tTabbed title',
+    '\t```',
+    '# Not hidden',
+  ].join('\n');
+
+  const result = extractMarkdownToc(markdown);
+
+  assert.deepStrictEqual(
+    result.map(({ text }) => text),
+    ['Tabbed title', 'Not hidden']
+  );
+});
+
+test('keeps text with unmatched HTML-like markers in the slug', () => {
+  const heading = `# ${'<'.repeat(2000)}`;
+  const result = extractMarkdownToc(heading);
+
+  assert.strictEqual(result.length, 1);
+  assert.strictEqual(result[0].slug, '');
+});
+
+test('preserves suffix progress across multiple duplicate headings', () => {
+  const markdown = [
+    '# Introduction',
+    '# Introduction',
+    '# Introduction',
+    '# Introduction',
+  ].join('\n');
+
+  const result = extractMarkdownToc(markdown);
+
+  assert.deepStrictEqual(
+    result.map(({ slug }) => slug),
+    ['introduction', 'introduction-1', 'introduction-2', 'introduction-3']
   );
 });
 
