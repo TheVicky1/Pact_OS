@@ -1,0 +1,177 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import { extractMarkdownToc } from '../src/lib/ui/markdown-toc';
+
+test('extracts Markdown headings from levels 1 to 6', () => {
+  const markdown = [
+    '# Heading 1',
+    '## Heading 2',
+    '### Heading 3',
+    '#### Heading 4',
+    '##### Heading 5',
+    '###### Heading 6',
+  ].join('\n');
+
+  const result = extractMarkdownToc(markdown);
+
+  assert.deepStrictEqual(
+    result.map(({ level, text }) => ({ level, text })),
+    [
+      { level: 1, text: 'Heading 1' },
+      { level: 2, text: 'Heading 2' },
+      { level: 3, text: 'Heading 3' },
+      { level: 4, text: 'Heading 4' },
+      { level: 5, text: 'Heading 5' },
+      { level: 6, text: 'Heading 6' },
+    ]
+  );
+});
+
+test('generates GitHub-style slugs', () => {
+  const cases: Array<[heading: string, slug: string]> = [
+    ['# Hello World!', 'hello-world'],
+    ['# Información sobre Japón 日本語', 'información-sobre-japón-日本語'],
+    ['# Hello <em>World</em>', 'hello-world'],
+    ['# foo_bar', 'foo_bar'],
+    ['# Foo  Bar', 'foo--bar'],
+    ['# 😄 emoji', '-emoji'],
+  ];
+
+  for (const [heading, slug] of cases) {
+    assert.strictEqual(extractMarkdownToc(heading)[0].slug, slug, heading);
+  }
+});
+
+test('generates unique slugs for duplicate headings', () => {
+  const markdown = [
+    '# Introduction',
+    '## Introduction',
+    '### Introduction',
+  ].join('\n');
+
+  const result = extractMarkdownToc(markdown);
+
+  assert.deepStrictEqual(
+    result.map(({ slug }) => slug),
+    ['introduction', 'introduction-1', 'introduction-2']
+  );
+});
+
+test('avoids collisions between generated and explicit suffixed slugs', () => {
+  const markdown = [
+    '# Introduction',
+    '# Introduction',
+    '# Introduction-1',
+  ].join('\n');
+
+  const result = extractMarkdownToc(markdown);
+
+  assert.deepStrictEqual(
+    result.map(({ slug }) => slug),
+    ['introduction', 'introduction-1', 'introduction-1-1']
+  );
+});
+
+test('removes closing hashes but keeps a # that belongs to the title', () => {
+  const markdown = [
+    '# Title #',
+    '## Title ##  ',
+    '# C#',
+    '# C# #',
+  ].join('\n');
+
+  const result = extractMarkdownToc(markdown);
+
+  assert.deepStrictEqual(
+    result.map(({ text }) => text),
+    ['Title', 'Title', 'C#', 'C#']
+  );
+});
+
+test('ignores lines that are not ATX headings or have empty text', () => {
+  const markdown = [
+    '#hashtag',
+    '####### Seven',
+    '    # Indented code',
+    '#',
+    '# #',
+  ].join('\n');
+
+  assert.deepStrictEqual(extractMarkdownToc(markdown), []);
+});
+
+test('ignores headings inside backtick code fences', () => {
+  const markdown = [
+    '# Visible heading',
+    '```typescript',
+    '# Hidden heading',
+    '```',
+    '## Another visible heading',
+  ].join('\n');
+
+  const result = extractMarkdownToc(markdown);
+
+  assert.deepStrictEqual(
+    result.map(({ text }) => text),
+    ['Visible heading', 'Another visible heading']
+  );
+});
+
+test('ignores headings inside tilde code fences', () => {
+  const markdown = [
+    '# Visible heading',
+    '~~~typescript',
+    '# Hidden heading',
+    '~~~',
+  ].join('\n');
+
+  const result = extractMarkdownToc(markdown);
+
+  assert.deepStrictEqual(
+    result.map(({ text }) => text),
+    ['Visible heading']
+  );
+});
+
+test('requires closing fence to match character and minimum length', () => {
+  const markdown = [
+    '````markdown',
+    '```',
+    '# Still inside fence',
+    '~~~',
+    '# Also inside fence',
+    '````',
+    '# Outside fence',
+  ].join('\n');
+
+  const result = extractMarkdownToc(markdown);
+
+  assert.deepStrictEqual(
+    result.map(({ text }) => text),
+    ['Outside fence']
+  );
+});
+
+test('records the correct line numbers', () => {
+  const markdown = [
+    'Some introductory text.',
+    '',
+    '# First heading',
+    'Some content.',
+    '## Second heading',
+  ].join('\n');
+
+  const result = extractMarkdownToc(markdown);
+
+  assert.deepStrictEqual(
+    result.map(({ line }) => line),
+    [3, 5]
+  );
+});
+
+test('returns an empty array when there are no headings', () => {
+  const result = extractMarkdownToc('Just some ordinary text.');
+
+  assert.deepStrictEqual(result, []);
+});
