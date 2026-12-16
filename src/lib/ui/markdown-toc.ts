@@ -11,7 +11,10 @@ function removeInlineMarkdown(text: string): string {
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/`([^`]*)`/g, "$1")
     .replace(/~~([^~]+)~~/g, "$1")
-    .replace(/(^|[^\p{L}\p{N}\p{M}_])_([^_]+)_/gu, "$1$2")
+    .replace(
+      /(^|[^\p{L}\p{N}\p{M}_])(__|_)(.+?)\2(?=$|[^\p{L}\p{M}\p{N}_])/gu,
+      "$1$3"
+    )
     .replace(/\*([^*]+)\*/g, "$1");
 }
 
@@ -32,7 +35,15 @@ function removeHtmlTags(text: string): string {
       break;
     }
 
-    result += text.slice(cursor, tagStart);
+    const tagContent = text.slice(tagStart + 1, tagEnd);
+    const isHtmlTag =
+      /^\/?[A-Za-z][A-Za-z0-9-]*(?:\s+[^<>]*)?\s*\/?$/.test(tagContent);
+
+    if (isHtmlTag) {
+      result += text.slice(cursor, tagStart);
+    } else {
+      result += text.slice(cursor, tagEnd + 1);
+    }
     cursor = tagEnd + 1;
   }
 
