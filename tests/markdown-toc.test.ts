@@ -36,6 +36,7 @@ test('generates GitHub-style slugs', () => {
     ['# _italics_', 'italics'],
     ['# *italics*', 'italics'],
     ['# __Overview__', 'overview'],
+    ['# _foo_bar', '_foo_bar'],
     ['# Visit <https://example.com>', 'visit-httpsexamplecom'],
     ['# Compare a < b > c', 'compare-a--b--c'],
     ['# [Linked text](https://example.com)', 'linked-text'],
@@ -48,6 +49,14 @@ test('generates GitHub-style slugs', () => {
   for (const [heading, slug] of cases) {
     assert.strictEqual(extractMarkdownToc(heading)[0].slug, slug, heading);
   }
+});
+
+test('preserves unmatched underscores in a long heading', () => {
+  const title = ' _a'.repeat(8000).trim();
+  const heading = `# ${title}`;
+  const expectedSlug = title.replace(/ /g, '-');
+
+  assert.strictEqual(extractMarkdownToc(heading)[0].slug, expectedSlug);
 });
 
 test('generates unique slugs for duplicate headings', () => {

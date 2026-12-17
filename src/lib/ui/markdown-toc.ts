@@ -5,17 +5,71 @@ export interface TocEntry {
   line: number;
 }
 
+function isWordCharacter(character: string): boolean {
+  return /[\p{L}\p{N}\p{M}_]/u.test(character);
+}
+
+function removeUnderscoreEmphasis(text: string): string {
+  const openers = new Map<number, number[]>();
+  const removableRuns = new Map<number, number>();
+
+  for (let cursor = 0; cursor < text.length; ) {
+    if (text[cursor] !== "_") {
+      cursor++;
+      continue;
+    }
+
+    const runStart = cursor;
+    while (text[cursor] === "_") {
+      cursor++;
+    }
+
+    const runLength = cursor - runStart;
+    const before = runStart > 0 ? text[runStart - 1] : "";
+    const after = cursor < text.length ? text[cursor] : "";
+    const canOpen = !isWordCharacter(before) && cursor < text.length;
+    const canClose = !/[\p{L}\p{M}\p{N}]/u.test(after);
+
+    if (canClose) {
+      const opener = openers.get(runLength)?.pop();
+      if (opener !== undefined) {
+        removableRuns.set(opener, opener + runLength);
+        removableRuns.set(runStart, cursor);
+      }
+    }
+
+    if (canOpen) {
+      const openerStack = openers.get(runLength) ?? [];
+      openerStack.push(runStart);
+      openers.set(runLength, openerStack);
+    }
+  }
+
+  let result = "";
+  for (let cursor = 0; cursor < text.length; ) {
+    const runEnd = removableRuns.get(cursor);
+    if (runEnd !== undefined) {
+      cursor = runEnd;
+    } else {
+      result += text[cursor];
+      cursor++;
+    }
+  }
+
+  return result;
+}
+
 function removeInlineMarkdown(text: string): string {
-  return text
+  const withoutOtherFormatting = text
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/`([^`]*)`/g, "$1")
-    .replace(/~~([^~]+)~~/g, "$1")
-    .replace(
-      /(^|[^\p{L}\p{N}\p{M}_])(__|_)(.+?)\2(?=$|[^\p{L}\p{M}\p{N}_])/gu,
-      "$1$3"
-    )
-    .replace(/\*([^*]+)\*/g, "$1");
+    .replace(/~~([^~]+)~~/g, "$1");
+
+  return removeUnderscoreEmphasis(withoutOtherFormatting).replace(
+    /\*([^*]+)\*/g,
+    "$1"
+  );
 }
 
 function removeHtmlTags(text: string): string {
