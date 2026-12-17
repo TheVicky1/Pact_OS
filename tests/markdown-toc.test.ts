@@ -36,12 +36,18 @@ test('generates GitHub-style slugs', () => {
     ['# _italics_', 'italics'],
     ['# *italics*', 'italics'],
     ['# __Overview__', 'overview'],
+    ['# ___foo__', '_foo'],
+    ['# __foo_', '_foo'],
     ['# _foo_bar', '_foo_bar'],
     ['# Visit <https://example.com>', 'visit-httpsexamplecom'],
     ['# Compare a < b > c', 'compare-a--b--c'],
     ['# a < b <em>World</em>', 'a--b-world'],
     ['# [Linked text](https://example.com)', 'linked-text'],
     ['# `inline code`', 'inline-code'],
+    ['# `__init__`', '__init__'],
+    ['# `<div>`', 'div'],
+    ['# `[link](url)`', 'linkurl'],
+    ['# `![alt](url)`', 'alturl'],
     ['# foo_bar', 'foo_bar'],
     ['# Foo  Bar', 'foo--bar'],
     ['# 😄 emoji', '-emoji'],
@@ -49,6 +55,23 @@ test('generates GitHub-style slugs', () => {
 
   for (const [heading, slug] of cases) {
     assert.strictEqual(extractMarkdownToc(heading)[0].slug, slug, heading);
+  }
+});
+
+test('handles inline Markdown edge cases', async (t) => {
+  const cases: Array<[heading: string, slug: string]> = [
+    ['# __a _b__', '_a-b'],
+    ['# __a !_?b__ c_', 'a-_b-c_'],
+    ['# __a!___?b_', 'ab'],
+    ['# ``_foo_``', '_foo_'],
+    ['# <span title="a<b">Hello</span>', 'hello'],
+    ['# <span title="a > b">Hello</span>', 'hello'],
+  ];
+
+  for (const [heading, slug] of cases) {
+    await t.test(heading, () => {
+      assert.strictEqual(extractMarkdownToc(heading)[0].slug, slug);
+    });
   }
 });
 
@@ -200,6 +223,14 @@ test('scans repeated invalid angle brackets without rescanning the suffix', () =
 
   assert.strictEqual(result.length, 1);
   assert.strictEqual(result[0].slug, '');
+});
+
+test('validates long tag candidates without backtracking', () => {
+  const spaces = ' '.repeat(8000);
+  const heading = `# <a${spaces}<em>World</em>`;
+  const result = extractMarkdownToc(heading);
+
+  assert.strictEqual(result[0].slug, `a${'-'.repeat(spaces.length)}world`);
 });
 
 test('preserves suffix progress across multiple duplicate headings', () => {
