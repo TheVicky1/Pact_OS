@@ -52,4 +52,26 @@ describe('streaks-freeze-bank', () => {
     assert.throws(() => accrueFreezeTokens({ tokens: 0 }, -1), RangeError);
     assert.throws(() => accrueFreezeTokens({ tokens: 0 }, 7, 0), RangeError);
   });
+
+  it('normalizes stored tokens above lowered maxCapacity consistently', () => {
+    const overCap: FreezeBankState = { tokens: 5, maxCapacity: 2, lastAwardedMilestoneStreak: 14 };
+    const afterRedeem = redeemFreezeToken(overCap);
+    assert.strictEqual(afterRedeem.tokens, 1);
+
+    const afterAccrue = accrueFreezeTokens(overCap, 21);
+    assert.strictEqual(afterAccrue.tokens, 2);
+  });
+
+  it('does not regress lastAwardedMilestoneStreak or re-award when earnEveryNDays changes mid-streak', () => {
+    const day7 = accrueFreezeTokens({ tokens: 0 }, 7, 7);
+    assert.strictEqual(day7.lastAwardedMilestoneStreak, 7);
+
+    const changedInterval = accrueFreezeTokens(day7, 8, 5);
+    assert.strictEqual(changedInterval.tokens, 1);
+    assert.strictEqual(changedInterval.lastAwardedMilestoneStreak, 7);
+
+    const revertedInterval = accrueFreezeTokens(changedInterval, 9, 7);
+    assert.strictEqual(revertedInterval.tokens, 1);
+    assert.strictEqual(revertedInterval.lastAwardedMilestoneStreak, 7);
+  });
 });

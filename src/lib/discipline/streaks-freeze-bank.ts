@@ -28,7 +28,11 @@ function resolveValidatedState(state: FreezeBankState): {
     throw new RangeError('lastAwardedMilestoneStreak must be a non-negative safe integer');
   }
 
-  return { tokens, maxCapacity, lastAwardedMilestoneStreak };
+  return {
+    tokens: Math.min(tokens, maxCapacity),
+    maxCapacity,
+    lastAwardedMilestoneStreak,
+  };
 }
 
 /** Accrue streak freeze tokens for newly reached milestone days, capped at maxCapacity. */
@@ -55,7 +59,8 @@ export function accrueFreezeTokens(
   return {
     tokens: Math.min(maxCapacity, tokens + newlyEarned),
     maxCapacity,
-    lastAwardedMilestoneStreak: reachedMilestone,
+    lastAwardedMilestoneStreak:
+      newlyEarned > 0 ? Math.max(effectiveBaseline, reachedMilestone) : effectiveBaseline,
   };
 }
 
