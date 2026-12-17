@@ -75,6 +75,7 @@ function removeInlineMarkdown(text: string): string {
 function removeHtmlTags(text: string): string {
   let result = "";
   let cursor = 0;
+  let tagEnd = -1;
 
   while (cursor < text.length) {
     const tagStart = text.indexOf("<", cursor);
@@ -83,7 +84,10 @@ function removeHtmlTags(text: string): string {
       break;
     }
 
-    const tagEnd = text.indexOf(">", tagStart + 1);
+    if (tagEnd <= tagStart) {
+      tagEnd = text.indexOf(">", tagStart + 1);
+    }
+
     if (tagEnd === -1) {
       result += text.slice(cursor);
       break;
@@ -95,10 +99,12 @@ function removeHtmlTags(text: string): string {
 
     if (isHtmlTag) {
       result += text.slice(cursor, tagStart);
+      cursor = tagEnd + 1;
+      tagEnd = -1;
     } else {
-      result += text.slice(cursor, tagEnd + 1);
+      result += text.slice(cursor, tagStart + 1);
+      cursor = tagStart + 1;
     }
-    cursor = tagEnd + 1;
   }
 
   return result;

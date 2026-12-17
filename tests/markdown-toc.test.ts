@@ -39,6 +39,7 @@ test('generates GitHub-style slugs', () => {
     ['# _foo_bar', '_foo_bar'],
     ['# Visit <https://example.com>', 'visit-httpsexamplecom'],
     ['# Compare a < b > c', 'compare-a--b--c'],
+    ['# a < b <em>World</em>', 'a--b-world'],
     ['# [Linked text](https://example.com)', 'linked-text'],
     ['# `inline code`', 'inline-code'],
     ['# foo_bar', 'foo_bar'],
@@ -187,6 +188,14 @@ test('does not treat leading tabs as indentation', () => {
 
 test('keeps text with unmatched HTML-like markers in the slug', () => {
   const heading = `# ${'<'.repeat(2000)}`;
+  const result = extractMarkdownToc(heading);
+
+  assert.strictEqual(result.length, 1);
+  assert.strictEqual(result[0].slug, '');
+});
+
+test('scans repeated invalid angle brackets without rescanning the suffix', () => {
+  const heading = `# ${'<'.repeat(8000)}>`;
   const result = extractMarkdownToc(heading);
 
   assert.strictEqual(result.length, 1);
