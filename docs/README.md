@@ -77,6 +77,7 @@ docs/
 - [**Roadmap & Implementation Status**](./ROADMAP.md): Current certified milestone status and future architectural directions.
 
 ### 2. Engineering & Architecture
+- [**Notifications**](./NOTIFICATIONS.md): Payloads, proposed web push setup, and quiet-hours design.
 - [**System Architecture**](./ARCHITECTURE.md): Next.js 16 App Router structure, Server Actions, state management, and cron infrastructure.
 - [**Data Model & Relational Schemas**](./DATA_MODEL.md): Postgres tables, foreign keys, lifecycle constraints, and RLS policies.
 - [**Data Portability & Export Format**](./DATA_PORTABILITY.md): JSON/ZIP backup format, pure-TypeScript ZIP builder, Zod import validation, and restore guardrails.

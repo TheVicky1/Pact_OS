@@ -323,6 +323,7 @@ Comprehensive technical specifications, system architectures, and operational ru
 | 🌟 [**Master Documentation**](docs/PACT_MASTER_DOCUMENTATION.md) | Central comprehensive technical and product reference |
 | 📖 [**Product Vision**](docs/PRODUCT.md) | Vision, dual taglines, product philosophy, and core principles |
 | 📋 [**Feature Inventory**](docs/FEATURES.md) | Authoritative inventory of all 14 core product modules |
+| [**Notifications**](docs/NOTIFICATIONS.md) | Payloads, proposed web push setup, and quiet-hours design |
 | 🏗️ [**Architecture**](docs/ARCHITECTURE.md) | Next.js 16 App Router architecture, server boundaries, and data flow |
 | 🗄️ [**Data Model**](docs/DATA_MODEL.md) | Relational entity schemas, constraints, indexes, and RLS policies |
 | 🔌 [**Integrations**](docs/INTEGRATIONS.md) | Google Calendar, GitHub, LeetCode, and Codeforces connectors |
