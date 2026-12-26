@@ -43,6 +43,20 @@ describe('Weighted moving average and trend', () => {
     assert.ok(Math.abs(slope / 1e308 - 0.4) < 1e-15);
   });
 
+  it('avoids overflow at the rounded weighted-sum boundary', () => {
+    const x = Number.MAX_VALUE / 3;
+    assert.equal(calculateWeightedMovingAverage([x, x]), x);
+    assert.deepEqual(analyzeTrendSlope([x, x]), { wma: x, slope: 0, direction: 'flat' });
+  });
+
+  it('keeps small trend differences when the middle observation is large', () => {
+    for (const change of [0.0001, -0.0001]) {
+      const { slope, direction } = analyzeTrendSlope([0, Number.MAX_VALUE, change]);
+      assert.equal(slope, change);
+      assert.equal(direction, change > 0 ? 'up' : 'down');
+    }
+  });
+
   it('rejects empty and non-finite series in both entry points', () => {
     for (const values of [[], [1, NaN], [Infinity, 3], [2, -Infinity, 4]]) {
       assert.throws(() => calculateWeightedMovingAverage(values), RangeError);

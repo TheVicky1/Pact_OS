@@ -24,8 +24,8 @@ function calculateAverage(values: readonly number[]) {
     maximum = Math.max(maximum, Math.abs(value));
   }
 
-  // Scale only if the weighted sum could overflow for finite inputs.
-  const scale = maximum > Number.MAX_VALUE / sumWeights ? maximum : 1;
+  // Leave room for rounding when the weighted sum approaches the finite limit.
+  const scale = maximum >= Number.MAX_VALUE / 2 / sumWeights ? maximum : 1;
   let weightedSum = 0;
   for (let i = 0; i < n; i++) {
     weightedSum += (values[i] / scale) * (i + 1);
@@ -42,17 +42,26 @@ export function calculateWeightedMovingAverage(values: readonly number[]): numbe
 export function analyzeTrendSlope(values: readonly number[]): TrendAnalysis {
   const { wma, scale } = calculateAverage(values);
   const n = values.length;
+  if (n === 1) return { wma, slope: 0, direction: 'flat' };
   const midpoint = (n - 1) / 2;
-  let numerator = 0;
-  let denominator = 0;
 
   // Opposite offsets about the midpoint cancel the mean of the observations.
-  for (let i = 0; i < Math.floor(n / 2); i++) {
-    const offset = midpoint - i;
-    numerator += offset * (values[n - 1 - i] / scale - values[i] / scale);
-    denominator += 2 * offset * offset;
+  function sumProducts(divisor: number): number {
+    let sum = 0;
+    for (let i = 0; i < Math.floor(n / 2); i++) {
+      sum += (midpoint - i) * (values[n - 1 - i] / divisor - values[i] / divisor);
+    }
+    return sum;
   }
 
-  const slope = n === 1 ? 0 : roundToFour((numerator / denominator) * scale);
+  // The sum of squared offsets for indices 0..n-1 is n(n²-1)/12.
+  const denominator = (n * (n * n - 1)) / 12;
+  // A huge midpoint can affect the average without contributing to the slope.
+  // Preserve small differences and retry only if the numerator overflows.
+  const numerator = sumProducts(1);
+  const rawSlope = Number.isFinite(numerator)
+    ? numerator / denominator
+    : (sumProducts(scale) / denominator) * scale;
+  const slope = roundToFour(rawSlope);
   return { wma, slope, direction: slope > 0 ? 'up' : slope < 0 ? 'down' : 'flat' };
 }
