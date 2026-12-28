@@ -16,20 +16,28 @@ const MS_PER_DAY = 86_400_000;
 const MIN_YEAR = 1970;
 const MAX_YEAR = 9999;
 
+function createUtcMidnight(year: number, month: number, day: number): Date {
+  const utcDate = new Date(0);
+  utcDate.setUTCFullYear(year, month, day);
+  return utcDate;
+}
+
 export function getIsoWeekInfo(date: Date): IsoWeekInfo {
   if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
     throw new TypeError('Input must be a valid Date.');
   }
 
-  const thursdayUtc = new Date(
-    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
+  const thursdayUtc = createUtcMidnight(
+    date.getUTCFullYear(),
+    date.getUTCMonth(),
+    date.getUTCDate(),
   );
   const isoDayOfWeek = thursdayUtc.getUTCDay() || 7;
   thursdayUtc.setUTCDate(thursdayUtc.getUTCDate() + 4 - isoDayOfWeek);
 
   const isoYear = thursdayUtc.getUTCFullYear();
-  const isoYearStartMs = Date.UTC(isoYear, 0, 1);
-  const dayOfYear = Math.round((thursdayUtc.getTime() - isoYearStartMs) / MS_PER_DAY) + 1;
+  const isoYearStart = createUtcMidnight(isoYear, 0, 1);
+  const dayOfYear = Math.round((thursdayUtc.getTime() - isoYearStart.getTime()) / MS_PER_DAY) + 1;
   const isoWeek = Math.ceil(dayOfYear / 7);
 
   const formatted = `${String(isoYear).padStart(4, '0')}-W${String(isoWeek).padStart(2, '0')}`;

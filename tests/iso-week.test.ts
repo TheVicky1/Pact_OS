@@ -9,6 +9,7 @@ describe('getIsoWeekInfo', () => {
       ['2021-01-01T00:00:00.000Z', { isoYear: 2020, isoWeek: 53, formatted: '2020-W53' }],
       ['2026-12-31T00:00:00.000Z', { isoYear: 2026, isoWeek: 53, formatted: '2026-W53' }],
       ['2026-01-01T12:34:56.789Z', { isoYear: 2026, isoWeek: 1, formatted: '2026-W01' }],
+      ['0050-06-15T00:00:00Z', { isoYear: 50, isoWeek: 24, formatted: '0050-W24' }],
     ];
 
     for (const [isoString, expected] of cases) {
