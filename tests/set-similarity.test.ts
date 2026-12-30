@@ -42,6 +42,12 @@ describe('cosineSimilarity', () => {
     assert.equal(cosineSimilarity([1, 2], [2, 3]), 0.9923);
   });
 
+  it('scales extreme finite magnitudes without overflowing or underflowing', () => {
+    assert.equal(cosineSimilarity([1e200], [1e200]), 1);
+    assert.equal(cosineSimilarity([1e-200], [1e-200]), 1);
+    assert.equal(cosineSimilarity([1e200, 1], [1, 1]), 0.7071);
+  });
+
   it('throws TypeError for non-array inputs', () => {
     assert.throws(
       () => cosineSimilarity(new Set([1]) as unknown as readonly number[], [1]),

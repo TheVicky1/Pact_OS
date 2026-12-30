@@ -43,22 +43,33 @@ export function cosineSimilarity(a: readonly number[], b: readonly number[]): nu
     throw new RangeError('Vectors must have the same length');
   }
 
-  let dot = 0;
-  let normASq = 0;
-  let normBSq = 0;
+  let maxA = 0;
+  let maxB = 0;
   for (let i = 0; i < a.length; i += 1) {
     const va = a[i];
     const vb = b[i];
     if (!Number.isFinite(va) || !Number.isFinite(vb)) {
       throw new RangeError('All vector elements must be finite numbers');
     }
-    dot += va * vb;
-    normASq += va * va;
-    normBSq += vb * vb;
+    const absA = Math.abs(va);
+    const absB = Math.abs(vb);
+    if (absA > maxA) maxA = absA;
+    if (absB > maxB) maxB = absB;
   }
 
-  if (normASq === 0 || normBSq === 0) {
+  if (maxA === 0 || maxB === 0) {
     return 0;
+  }
+
+  let dot = 0;
+  let normASq = 0;
+  let normBSq = 0;
+  for (let i = 0; i < a.length; i += 1) {
+    const sa = a[i] / maxA;
+    const sb = b[i] / maxB;
+    dot += sa * sb;
+    normASq += sa * sa;
+    normBSq += sb * sb;
   }
 
   const raw = dot / (Math.sqrt(normASq) * Math.sqrt(normBSq));
