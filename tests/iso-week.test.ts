@@ -17,6 +17,20 @@ describe('getIsoWeekInfo', () => {
     }
   });
 
+  it('handles extreme minimum Date and negative ISO years', () => {
+    assert.deepStrictEqual(getIsoWeekInfo(new Date(-8640000000000000)), {
+      isoYear: -271821,
+      isoWeek: 16,
+      formatted: '-271821-W16',
+    });
+
+    assert.deepStrictEqual(getIsoWeekInfo(new Date('0000-01-01T00:00:00Z')), {
+      isoYear: -1,
+      isoWeek: 52,
+      formatted: '-0001-W52',
+    });
+  });
+
   it('transitions week on Sunday 23:59:59.999Z to Monday 00:00:00.000Z in UTC', () => {
     assert.deepStrictEqual(getIsoWeekInfo(new Date('2026-01-04T23:59:59.999Z')), {
       isoYear: 2026,

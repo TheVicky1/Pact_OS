@@ -16,18 +16,13 @@ const MS_PER_DAY = 86_400_000;
 const MIN_YEAR = 1970;
 const MAX_YEAR = 9999;
 
-function createUtcMidnight(year: number, month: number, day: number): Date {
-  const utcDate = new Date(0);
-  utcDate.setUTCFullYear(year, month, day);
-  return utcDate;
-}
-
 export function getIsoWeekInfo(date: Date): IsoWeekInfo {
   if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
     throw new TypeError('Input must be a valid Date.');
   }
 
-  const thursdayUtc = createUtcMidnight(
+  const thursdayUtc = new Date(0);
+  thursdayUtc.setUTCFullYear(
     date.getUTCFullYear(),
     date.getUTCMonth(),
     date.getUTCDate(),
@@ -36,11 +31,18 @@ export function getIsoWeekInfo(date: Date): IsoWeekInfo {
   thursdayUtc.setUTCDate(thursdayUtc.getUTCDate() + 4 - isoDayOfWeek);
 
   const isoYear = thursdayUtc.getUTCFullYear();
-  const isoYearStart = createUtcMidnight(isoYear, 0, 1);
-  const dayOfYear = Math.round((thursdayUtc.getTime() - isoYearStart.getTime()) / MS_PER_DAY) + 1;
+  const equivalentYear = (((isoYear % 400) + 400) % 400) + 2000;
+  const dayOfYear =
+    Math.round(
+      (Date.UTC(equivalentYear, thursdayUtc.getUTCMonth(), thursdayUtc.getUTCDate()) -
+        Date.UTC(equivalentYear, 0, 1)) /
+        MS_PER_DAY,
+    ) + 1;
   const isoWeek = Math.ceil(dayOfYear / 7);
 
-  const formatted = `${String(isoYear).padStart(4, '0')}-W${String(isoWeek).padStart(2, '0')}`;
+  const yearSign = isoYear < 0 ? '-' : '';
+  const formattedYear = `${yearSign}${String(Math.abs(isoYear)).padStart(4, '0')}`;
+  const formatted = `${formattedYear}-W${String(isoWeek).padStart(2, '0')}`;
 
   return {
     isoYear,
