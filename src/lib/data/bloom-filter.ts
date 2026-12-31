@@ -17,6 +17,8 @@ function mix32(value: number): number {
   return h >>> 0;
 }
 
+const MAX_BIT_COUNT = 0xffffffff;
+
 /**
  * Compact probabilistic Bloom Filter backed by a Uint8Array bitset.
  * Uses double hashing (h1 + i * h2 mod bitCount) with zero external dependencies.
@@ -27,8 +29,8 @@ export class BloomFilter {
   private readonly _hashCount: number;
 
   constructor(bitCount: number, hashCount: number) {
-    if (!Number.isSafeInteger(bitCount) || bitCount < 1) {
-      throw new RangeError('bitCount must be a positive safe integer');
+    if (!Number.isSafeInteger(bitCount) || bitCount < 1 || bitCount > MAX_BIT_COUNT) {
+      throw new RangeError('bitCount must be a positive safe integer within 32-bit range');
     }
     if (!Number.isSafeInteger(hashCount) || hashCount < 1) {
       throw new RangeError('hashCount must be a positive safe integer');

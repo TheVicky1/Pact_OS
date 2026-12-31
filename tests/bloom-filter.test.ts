@@ -7,6 +7,7 @@ describe('BloomFilter', () => {
     assert.throws(() => new BloomFilter(0, 3), RangeError);
     assert.throws(() => new BloomFilter(-8, 3), RangeError);
     assert.throws(() => new BloomFilter(16.5, 3), RangeError);
+    assert.throws(() => new BloomFilter(2 ** 32, 3), RangeError);
     assert.throws(() => new BloomFilter(16, 0), RangeError);
     assert.throws(() => new BloomFilter(16, Number.NaN), RangeError);
   });
