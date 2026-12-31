@@ -17,25 +17,27 @@ function mix32(value: number): number {
   return h >>> 0;
 }
 
-const MAX_BIT_COUNT = 0xffffffff;
+const SHIFT_32 = BigInt(32);
 
 /**
  * Compact probabilistic Bloom Filter backed by a Uint8Array bitset.
- * Uses double hashing (h1 + i * h2 mod bitCount) with zero external dependencies.
+ * Uses double hashing with zero external dependencies.
  */
 export class BloomFilter {
   private readonly bits: Uint8Array;
   private readonly _bitCount: number;
+  private readonly _bitCountBig: bigint;
   private readonly _hashCount: number;
 
   constructor(bitCount: number, hashCount: number) {
-    if (!Number.isSafeInteger(bitCount) || bitCount < 1 || bitCount > MAX_BIT_COUNT) {
-      throw new RangeError('bitCount must be a positive safe integer within 32-bit range');
+    if (!Number.isSafeInteger(bitCount) || bitCount < 1) {
+      throw new RangeError('bitCount must be a positive safe integer');
     }
     if (!Number.isSafeInteger(hashCount) || hashCount < 1) {
       throw new RangeError('hashCount must be a positive safe integer');
     }
     this._bitCount = bitCount;
+    this._bitCountBig = BigInt(bitCount);
     this._hashCount = hashCount;
     this.bits = new Uint8Array(Math.ceil(bitCount / 8));
   }
@@ -69,9 +71,8 @@ export class BloomFilter {
     }
     const { h1, h2 } = this.computeHashes(item);
     for (let i = 0; i < this._hashCount; i += 1) {
-      const index = (h1 + Math.imul(i, h2)) >>> 0;
-      const bitIndex = index % this._bitCount;
-      this.bits[bitIndex >>> 3] |= 1 << (bitIndex & 7);
+      const bitIndex = this.probeIndex(h1, h2, i);
+      this.bits[Math.floor(bitIndex / 8)] |= 1 << (bitIndex % 8);
     }
   }
 
@@ -81,9 +82,8 @@ export class BloomFilter {
     }
     const { h1, h2 } = this.computeHashes(item);
     for (let i = 0; i < this._hashCount; i += 1) {
-      const index = (h1 + Math.imul(i, h2)) >>> 0;
-      const bitIndex = index % this._bitCount;
-      if ((this.bits[bitIndex >>> 3] & (1 << (bitIndex & 7))) === 0) {
+      const bitIndex = this.probeIndex(h1, h2, i);
+      if ((this.bits[Math.floor(bitIndex / 8)] & (1 << (bitIndex % 8))) === 0) {
         return false;
       }
     }
@@ -94,10 +94,15 @@ export class BloomFilter {
     this.bits.fill(0);
   }
 
-  private computeHashes(item: string): { h1: number; h2: number } {
-    const h1 = fnv1a32(item, 0);
+  private probeIndex(h1: bigint, h2: bigint, i: number): number {
+    const combined = (h1 << SHIFT_32) | h2;
+    return Number((combined + BigInt(i) * h2) % this._bitCountBig);
+  }
+
+  private computeHashes(item: string): { h1: bigint; h2: bigint } {
+    const h1 = BigInt(fnv1a32(item, 0));
     // Keep h2 odd/non-zero so repeated probes step across the bitset evenly.
-    const h2 = mix32(fnv1a32(item, 0x9e3779b9)) | 1;
+    const h2 = BigInt((mix32(fnv1a32(item, 0x9e3779b9)) | 1) >>> 0);
     return { h1, h2 };
   }
 }

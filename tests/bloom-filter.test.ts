@@ -7,9 +7,20 @@ describe('BloomFilter', () => {
     assert.throws(() => new BloomFilter(0, 3), RangeError);
     assert.throws(() => new BloomFilter(-8, 3), RangeError);
     assert.throws(() => new BloomFilter(16.5, 3), RangeError);
-    assert.throws(() => new BloomFilter(2 ** 32, 3), RangeError);
     assert.throws(() => new BloomFilter(16, 0), RangeError);
     assert.throws(() => new BloomFilter(16, Number.NaN), RangeError);
+  });
+
+  it('reaches bit indices above 32 bits without wrapping', () => {
+    const bf = new BloomFilter(2 ** 32, 3);
+    assert.equal(bf.bitCount, 2 ** 32);
+    const probe = (
+      bf as unknown as { probeIndex(h1: bigint, h2: bigint, i: number): number }
+    ).probeIndex(BigInt(1), BigInt(0xffffffff), 0);
+    assert.equal(probe, 0xffffffff);
+    bf.add('large-filter-item');
+    assert.equal(bf.mightContain('large-filter-item'), true);
+    assert.equal(bf.mightContain('not-added-item'), false);
   });
 
   it('validates createOptimal parameters', () => {
