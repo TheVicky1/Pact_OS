@@ -41,7 +41,8 @@ function resolveNow(nowMs: number | undefined): number {
 }
 
 function isInWindow(timestamp: number, nowMs: number, windowMs: number): boolean {
-  return timestamp > nowMs - windowMs && timestamp <= nowMs;
+  // Keep the inclusive upper endpoint even when subtraction rounds to nowMs.
+  return timestamp === nowMs || (timestamp > nowMs - windowMs && timestamp <= nowMs);
 }
 
 /**

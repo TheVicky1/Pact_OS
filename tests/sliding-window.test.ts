@@ -56,6 +56,14 @@ test('events remain visible at the upper inclusive boundary and expire after the
   assert.deepEqual(expired.timestampsMs, [200]);
 });
 
+test('keeps events at nowMs when the window is below floating-point precision', () => {
+  const recorded = recordWindowEvent(createSlidingWindow(), Number.MIN_VALUE, 1);
+
+  assert.deepEqual(recorded.timestampsMs, [1]);
+  assert.equal(countWindowEvents(recorded, Number.MIN_VALUE, 1), 1);
+  assert.deepEqual(recordWindowEvent(recorded, Number.MIN_VALUE, 1).timestampsMs, [1, 1]);
+});
+
 test('does not mutate the input timestamps array', () => {
   const timestamps = Object.freeze([100, 200, 300]);
   const state: SlidingWindowState = { timestampsMs: timestamps };
