@@ -36,6 +36,12 @@ function validate(input: AmortizationInput): void {
   }
 }
 
+function assertSafeCents(value: number, label: string): void {
+  if (!Number.isSafeInteger(value)) {
+    throw new RangeError(`${label} exceeds safe integer range.`);
+  }
+}
+
 export function buildAmortizationSchedule(input: AmortizationInput): AmortizationSchedule {
   validate(input);
 
@@ -47,11 +53,13 @@ export function buildAmortizationSchedule(input: AmortizationInput): Amortizatio
     // Equal principal split; remainder lands in the final payment.
     monthlyPaymentCents = Math.floor(principalCents / termMonths);
   } else {
-    const growth = Math.pow(1 + monthlyRate, termMonths);
-    monthlyPaymentCents = Math.round((principalCents * monthlyRate * growth) / (growth - 1));
+    const denominator = -Math.expm1(-termMonths * Math.log1p(monthlyRate));
+    const payment = (principalCents * monthlyRate) / denominator;
+    monthlyPaymentCents = Math.round(payment);
     // Rounding must never let the payment fail to cover the first month's interest.
     monthlyPaymentCents = Math.max(monthlyPaymentCents, Math.round(principalCents * monthlyRate) + 1);
   }
+  assertSafeCents(monthlyPaymentCents, 'monthlyPaymentCents');
 
   const entries: AmortizationEntry[] = [];
   let balance = principalCents;
@@ -60,16 +68,22 @@ export function buildAmortizationSchedule(input: AmortizationInput): Amortizatio
 
   for (let month = 1; month <= termMonths; month++) {
     const interestCents = Math.round(balance * monthlyRate);
+    assertSafeCents(interestCents, 'interestCents');
     let principalCentsThisMonth = monthlyPaymentCents - interestCents;
     if (month === termMonths || principalCentsThisMonth >= balance) {
       // Clamp so the schedule always reconciles to exactly 0 cents.
       principalCentsThisMonth = balance;
     }
+    assertSafeCents(principalCentsThisMonth, 'principalCents');
     const paymentCents = principalCentsThisMonth + interestCents;
+    assertSafeCents(paymentCents, 'paymentCents');
     balance -= principalCentsThisMonth;
+    assertSafeCents(balance, 'remainingBalanceCents');
 
     totalPaymentCents += paymentCents;
     totalInterestCents += interestCents;
+    assertSafeCents(totalPaymentCents, 'totalPaymentCents');
+    assertSafeCents(totalInterestCents, 'totalInterestCents');
     entries.push({
       month,
       paymentCents,

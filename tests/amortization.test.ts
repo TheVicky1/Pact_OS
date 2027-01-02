@@ -105,6 +105,23 @@ describe('buildAmortizationSchedule: positive APR', () => {
     assertReconciles(schedule, 1);
     assert.strictEqual(schedule.entries[0].principalCents, 1);
   });
+
+  it('stays numerically stable for tiny and huge annual rates', () => {
+    const tinyRate = buildAmortizationSchedule({ principalCents: 10_000, annualRatePercent: 1e-14, termMonths: 2 });
+    assert.ok(Number.isSafeInteger(tinyRate.monthlyPaymentCents));
+    assertReconciles(tinyRate, 10_000);
+
+    const hugeRate = buildAmortizationSchedule({ principalCents: 10_000, annualRatePercent: 10_000, termMonths: 360 });
+    assert.ok(Number.isSafeInteger(hugeRate.monthlyPaymentCents));
+    assertReconciles(hugeRate, 10_000);
+  });
+
+  it('throws RangeError when accumulated totals exceed safe integer range', () => {
+    assert.throws(
+      () => buildAmortizationSchedule({ principalCents: 9_007_199_254_740_990, annualRatePercent: 12, termMonths: 12 }),
+      RangeError
+    );
+  });
 });
 
 describe('input validation', () => {
